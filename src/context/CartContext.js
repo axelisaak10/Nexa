@@ -14,6 +14,22 @@ export function CartProvider({ children }) {
   const { showToast } = useToast();
   const { user, fetchWithAuth } = useAuth();
 
+  const refreshCart = useCallback(async () => {
+    try {
+      const res = await fetchWithAuth('/api/cart');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && Array.isArray(data.items)) {
+          setItems(data.items);
+          return data.items;
+        }
+      }
+    } catch (e) {
+      console.error('Error refreshing cart from DB:', e);
+    }
+    return null;
+  }, [fetchWithAuth]);
+
   useEffect(() => {
     let isMounted = true;
     const fetchCart = async () => {
@@ -24,6 +40,8 @@ export function CartProvider({ children }) {
           if (data.success && Array.isArray(data.items) && isMounted) {
             setItems(data.items);
           }
+        } else if (!user && isMounted) {
+          setItems([]);
         }
       } catch (e) {
         console.error('Error fetching cart from DB:', e);
@@ -157,6 +175,7 @@ export function CartProvider({ children }) {
       clearCart,
       toggleDrawer,
       closeDrawer,
+      refreshCart,
       totalItems,
       totalPrice,
       mounted

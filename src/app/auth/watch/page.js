@@ -21,11 +21,15 @@ function WatchPairingInner() {
   const [loginError, setLoginError] = useState('');
 
   const confirmToken = async (userId) => {
+    if (!userId) {
+      setStatus('login');
+      return;
+    }
     try {
       const res = await fetch('/api/watch/qr-session', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, userId: userId || 'guest' }),
+        body: JSON.stringify({ token, userId }),
       });
       const data = await res.json();
       if (data.success) {
@@ -70,17 +74,6 @@ function WatchPairingInner() {
       await confirmToken(result.user?.id_usuario);
     } else {
       setLoginError(result.error || 'Correo o contraseña incorrectos.');
-      setStatus('login');
-    }
-  };
-
-  const handleDemoLogin = async (demoEmail, demoPass) => {
-    setStatus('logging-in');
-    const result = await login(demoEmail, demoPass);
-    if (result.success) {
-      await confirmToken(result.user?.id_usuario);
-    } else {
-      setLoginError(result.error || 'Error al iniciar sesión demo.');
       setStatus('login');
     }
   };
@@ -193,19 +186,6 @@ function WatchPairingInner() {
                 {status === 'logging-in' ? 'VINCULANDO...' : '⌚ INICIAR SESIÓN Y VINCULAR'}
               </button>
             </form>
-
-            <div className="auth-divider"><span>O PRUEBA CON UNA CUENTA DEMO</span></div>
-
-            <div className="auth-demo-grid">
-              <button type="button" onClick={() => handleDemoLogin('admin@nexa.com', 'admin123')} className="demo-chip-btn" disabled={status === 'logging-in'} id="watch-pair-demo-admin">
-                <span className="demo-chip-role">ADMINISTRADOR</span>
-                <span className="demo-chip-email">admin@nexa.com</span>
-              </button>
-              <button type="button" onClick={() => handleDemoLogin('demo@nexa.com', 'demo123')} className="demo-chip-btn" disabled={status === 'logging-in'} id="watch-pair-demo-client">
-                <span className="demo-chip-role">CLIENTE DEMO</span>
-                <span className="demo-chip-email">demo@nexa.com</span>
-              </button>
-            </div>
 
             <p className="auth-footer-text">
               ¿No tienes una cuenta?{' '}

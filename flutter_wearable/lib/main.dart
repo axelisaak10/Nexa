@@ -4,8 +4,16 @@ import 'dart:async';
 import 'package:http/http.dart' as http;
 import 'package:qr_flutter/qr_flutter.dart';
 
-// Configuración Global de la API
+// Configuración Global de la API y Supabase
 const String baseUrl = 'https://nexa-nine-navy.vercel.app';
+const String supabaseUrl = 'https://ujjaashufwqvkmcufmqr.supabase.co';
+const String supabaseKey = 'sb_publishable_zBnZCnS4nVgMKibJG4N81g_xhb4PNY6';
+
+Map<String, String> get supabaseHeaders => {
+      'apikey': supabaseKey,
+      'Authorization': 'Bearer $supabaseKey',
+      'Content-Type': 'application/json',
+    };
 
 void main() {
   runApp(const NexaWearApp());
@@ -184,171 +192,7 @@ class _NexaSplashScreenState extends State<NexaSplashScreen> with SingleTickerPr
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// SCREEN 1: PIN de acceso al reloj
-// ────────────────────────────────────────────────────────────────────────────
-class WatchPinAuthScreen extends StatefulWidget {
-  const WatchPinAuthScreen({super.key});
-
-  @override
-  State<WatchPinAuthScreen> createState() => _WatchPinAuthScreenState();
-}
-
-class _WatchPinAuthScreenState extends State<WatchPinAuthScreen> {
-  String _pin = '';
-  static const String _correctPin = '1234';
-
-  void _handleKey(String value) {
-    setState(() {
-      if (_pin.length < 4) _pin += value;
-      if (_pin.length == 4) _validatePin();
-    });
-  }
-
-  void _validatePin() {
-    if (_pin == _correctPin) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const WatchQrLoginScreen()),
-      );
-    } else {
-      setState(() => _pin = '');
-      _toast('PIN Incorrecto');
-    }
-  }
-
-  void _toast(String msg) {
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(SnackBar(
-        content: Text(msg,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-        duration: const Duration(seconds: 1),
-        backgroundColor: const Color(0xFF1E1E1E),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFFB8860B), width: 1),
-        ),
-      ));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    return Scaffold(
-      body: Center(
-        child: Container(
-          width: size.width,
-          height: size.height,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF26201B), Color(0xFF0F0E0D)],
-            ),
-          ),
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const SizedBox(height: 4),
-              const Text('N E X A',
-                  style: TextStyle(
-                      fontSize: 10, fontWeight: FontWeight.w900,
-                      letterSpacing: 2, color: Color(0xFFF5F0EB))),
-              const Text('ACCESO',
-                  style: TextStyle(
-                      fontSize: 6.5, letterSpacing: 1.5,
-                      color: Color(0xFFB8860B), fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(4, (i) => Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: 8, height: 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: i < _pin.length ? const Color(0xFFC85A2A) : const Color(0xFF3A342E),
-                    border: Border.all(
-                      color: i < _pin.length ? const Color(0xFFC85A2A) : const Color(0xFF5A4E42),
-                      width: 1,
-                    ),
-                  ),
-                )),
-              ),
-              const SizedBox(height: 4),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: GridView.count(
-                    crossAxisCount: 3,
-                    childAspectRatio: 1.85,
-                    mainAxisSpacing: 2,
-                    crossAxisSpacing: 3,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: [
-                      ...'123456789'.split('').map(_buildNumBtn),
-                      _buildActionBtn('C', onTap: () => setState(() => _pin = '')),
-                      _buildNumBtn('0'),
-                      IconButton(
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        onPressed: () => setState(() {
-                          if (_pin.isNotEmpty) _pin = _pin.substring(0, _pin.length - 1);
-                        }),
-                        icon: const Icon(Icons.backspace_outlined, size: 12, color: Color(0xFFC85A2A)),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNumBtn(String val) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => _handleKey(val),
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFF26201B),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFF3E332A), width: 0.5),
-          ),
-          alignment: Alignment.center,
-          child: Text(val,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildActionBtn(String label, {required VoidCallback onTap}) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          alignment: Alignment.center,
-          child: Text(label,
-              style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold)),
-        ),
-      ),
-    );
-  }
-}
-
-// ────────────────────────────────────────────────────────────────────────────
-// SCREEN 2: QR Login — el reloj muestra el QR, la web lo escanea
+// SCREEN 2: QR Login — el reloj muestra el QR, la web o app móvil lo escanea
 // ────────────────────────────────────────────────────────────────────────────
 class WatchQrLoginScreen extends StatefulWidget {
   const WatchQrLoginScreen({super.key});
@@ -360,6 +204,7 @@ class WatchQrLoginScreen extends StatefulWidget {
 class _WatchQrLoginScreenState extends State<WatchQrLoginScreen> {
   String? _token;
   String _status = 'loading'; // loading | pending | confirmed | expired | error
+  String? _errorDetail;
   Timer? _pollTimer;
   Timer? _expireTimer;
   int _secondsLeft = 600;
@@ -389,7 +234,7 @@ class _WatchQrLoginScreenState extends State<WatchQrLoginScreen> {
       final res = await http.post(
         Uri.parse('$baseUrl/api/watch/qr-session'),
         headers: {'Content-Type': 'application/json'},
-      ).timeout(const Duration(seconds: 5));
+      ).timeout(const Duration(seconds: 12));
       if (res.statusCode == 200) {
         final data = json.decode(res.body);
         final rawExpires = data['expiresInSeconds'];
@@ -402,18 +247,32 @@ class _WatchQrLoginScreenState extends State<WatchQrLoginScreen> {
 
         debugPrint('NEXA QR: Nueva sesión. Expira en: $expires s. Token: ${data['token']}');
 
+        if (!mounted) return;
         setState(() {
           _token = data['token'];
           _status = 'pending';
+          _errorDetail = null;
           _secondsLeft = expires;
         });
         _startPolling();
         _startCountdown();
       } else {
-        setState(() => _status = 'error');
+        debugPrint('NEXA QR Error HTTP ${res.statusCode}: ${res.body}');
+        if (!mounted) return;
+        setState(() {
+          _status = 'error';
+          _errorDetail = 'HTTP ${res.statusCode}';
+        });
       }
-    } catch (_) {
-      setState(() => _status = 'error');
+    } catch (e) {
+      debugPrint('NEXA QR Error creando sesión: $e');
+      if (!mounted) return;
+      setState(() {
+        _status = 'error';
+        _errorDetail = e.toString().contains('Handshake') || e.toString().contains('CERTIFICATE')
+            ? 'Fecha/SSL del reloj'
+            : 'Sin conexión';
+      });
     }
   }
 
@@ -425,7 +284,7 @@ class _WatchQrLoginScreenState extends State<WatchQrLoginScreen> {
       try {
         final res = await http.get(
           Uri.parse('$baseUrl/api/watch/qr-session?token=$_token'),
-        ).timeout(const Duration(seconds: 3));
+        ).timeout(const Duration(seconds: 8));
         
         if (!mounted) return;
 
@@ -453,13 +312,17 @@ class _WatchQrLoginScreenState extends State<WatchQrLoginScreen> {
             debugPrint('NEXA QR: Cambio de estado -> $newStatus');
             setState(() => _status = newStatus);
             if (newStatus == 'confirmed') {
+              final confirmedUserId = int.tryParse((data['userId'] ?? '').toString());
               _stopTimers();
               await Future.delayed(const Duration(seconds: 1));
               if (mounted) {
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
                     // Ir a pantalla de PIN (el del registro) antes del home
-                    builder: (_) => WatchPinVerifyScreen(watchToken: _token!),
+                    builder: (_) => WatchPinVerifyScreen(
+                      watchToken: _token!,
+                      userId: confirmedUserId,
+                    ),
                   ),
                 );
               }
@@ -578,7 +441,9 @@ class _WatchQrLoginScreenState extends State<WatchQrLoginScreen> {
           children: [
             const Icon(Icons.wifi_off_rounded, color: Colors.grey, size: 24),
             const SizedBox(height: 4),
-            const Text('Sin conexión', style: TextStyle(fontSize: 8, color: Colors.grey)),
+            Text(_errorDetail ?? 'Sin conexión',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 8, color: Colors.grey)),
             const SizedBox(height: 8),
             GestureDetector(
               onTap: () { setState(() => _status = 'loading'); _createSession(); },
@@ -598,7 +463,7 @@ class _WatchQrLoginScreenState extends State<WatchQrLoginScreen> {
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('ESCANEA DESDE LA WEB',
+            const Text('ESCANEA EN WEB O APP',
                 style: TextStyle(fontSize: 6.5, letterSpacing: 1, color: Color(0xFFB8860B), fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
             // QR Code
@@ -661,7 +526,8 @@ class _WatchQrLoginScreenState extends State<WatchQrLoginScreen> {
 // ────────────────────────────────────────────────────────────────────────────
 class WatchPinVerifyScreen extends StatefulWidget {
   final String watchToken;
-  const WatchPinVerifyScreen({super.key, required this.watchToken});
+  final int? userId;
+  const WatchPinVerifyScreen({super.key, required this.watchToken, this.userId});
 
   @override
   State<WatchPinVerifyScreen> createState() => _WatchPinVerifyScreenState();
@@ -701,9 +567,15 @@ class _WatchPinVerifyScreenState extends State<WatchPinVerifyScreen> {
       if (!mounted) return;
 
       if (data['success'] == true) {
+        final resolvedUserId = widget.userId ??
+            int.tryParse((data['userId'] ?? data['user']?['id_usuario'] ?? '').toString());
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
-            builder: (_) => WatchHomeScreen(watchToken: widget.watchToken),
+            builder: (_) => WatchHomeScreen(
+              watchToken: widget.watchToken,
+              userId: resolvedUserId,
+              initialPurchaseAuthorized: true,
+            ),
           ),
         );
       } else {
@@ -747,27 +619,28 @@ class _WatchPinVerifyScreenState extends State<WatchPinVerifyScreen> {
               colors: [Color(0xFF26201B), Color(0xFF0F0E0D)],
             ),
           ),
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+          padding: const EdgeInsets.fromLTRB(28, 14, 28, 16),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const SizedBox(height: 2),
               const Text('N E X A',
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900,
+                  style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900,
                       letterSpacing: 2, color: Color(0xFFF5F0EB))),
               const Text('INGRESA TU PIN',
-                  style: TextStyle(fontSize: 6.5, letterSpacing: 1.5,
+                  style: TextStyle(fontSize: 6, letterSpacing: 1.5,
                       color: Color(0xFFB8860B), fontWeight: FontWeight.w700)),
               if (_error != null)
                 Text(_error!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 6.5, color: Color(0xFFC85A2A))),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 6, color: Color(0xFFC85A2A))),
               const SizedBox(height: 3),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(4, (i) => Container(
                   margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: 8, height: 8,
+                  width: 7, height: 7,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: i < _pin.length ? const Color(0xFFC85A2A) : const Color(0xFF3A342E),
@@ -781,20 +654,20 @@ class _WatchPinVerifyScreenState extends State<WatchPinVerifyScreen> {
               const SizedBox(height: 2),
               if (_loading)
                 const SizedBox(
-                  width: 12, height: 12,
+                  width: 10, height: 10,
                   child: CircularProgressIndicator(
                     strokeWidth: 1.5, color: Color(0xFFC85A2A),
                   ),
                 ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 3),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
                   child: GridView.count(
                     crossAxisCount: 3,
-                    childAspectRatio: 1.85,
-                    mainAxisSpacing: 2,
-                    crossAxisSpacing: 3,
+                    childAspectRatio: 2.05,
+                    mainAxisSpacing: 3,
+                    crossAxisSpacing: 4,
                     physics: const NeverScrollableScrollPhysics(),
                     children: [
                       ...'123456789'.split('').map((v) => _buildKey(v, () => _handleKey(v))),
@@ -842,7 +715,14 @@ class _WatchPinVerifyScreenState extends State<WatchPinVerifyScreen> {
 // ────────────────────────────────────────────────────────────────────────────
 class WatchHomeScreen extends StatefulWidget {
   final String watchToken;
-  const WatchHomeScreen({super.key, required this.watchToken});
+  final int? userId;
+  final bool initialPurchaseAuthorized;
+  const WatchHomeScreen({
+    super.key,
+    required this.watchToken,
+    this.userId,
+    this.initialPurchaseAuthorized = false,
+  });
 
   @override
   State<WatchHomeScreen> createState() => _WatchHomeScreenState();
@@ -851,29 +731,99 @@ class WatchHomeScreen extends StatefulWidget {
 class _WatchHomeScreenState extends State<WatchHomeScreen> {
   List<dynamic> _offers = [];
   bool _isLoading = true;
+  bool _isActionBusy = false;
   int _cartCount = 0;
   int _favCount = 0;
+  int _currentPage = 0;
+  final Set<int> _favoriteIds = {};
+  int? _userId;
 
-  // PIN único por sesión
+  // PIN único por sesión (validado contra Supabase)
   bool _purchaseAuthorized = false;
   bool _isAuthorizingPurchase = false;
   String _purchasePin = '';
   dynamic _pendingItem;
   bool _pendingIsFavorite = false; // true = action is favorite, false = cart
 
-  static const String _correctPurchasePin = '1234';
-
   @override
   void initState() {
     super.initState();
+    _userId = widget.userId;
+    _purchaseAuthorized = widget.initialPurchaseAuthorized;
     _fetchOffers();
+    _resolveUserAndSyncCounts();
+  }
+
+  Future<int?> _ensureUserId() async {
+    if (_userId != null) return _userId;
+    try {
+      final res = await http
+          .get(
+            Uri.parse('$supabaseUrl/rest/v1/qr_sessions?token=eq.${Uri.encodeComponent(widget.watchToken)}&select=user_id'),
+            headers: supabaseHeaders,
+          )
+          .timeout(const Duration(seconds: 6));
+      if (res.statusCode == 200) {
+        final arr = json.decode(res.body) as List;
+        if (arr.isNotEmpty) {
+          final parsed = int.tryParse((arr[0]['user_id'] ?? '').toString());
+          if (parsed != null) {
+            _userId = parsed;
+            return parsed;
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('NEXA Watch user_id resolve error: $e');
+    }
+    return null;
+  }
+
+  Future<void> _resolveUserAndSyncCounts() async {
+    final uid = await _ensureUserId();
+    if (uid == null || !mounted) return;
+    try {
+      final cartRes = await http
+          .get(Uri.parse('$supabaseUrl/rest/v1/carrito_items?id_usuario=eq.$uid&select=cantidad'), headers: supabaseHeaders)
+          .timeout(const Duration(seconds: 6));
+      final favRes = await http
+          .get(Uri.parse('$supabaseUrl/rest/v1/favoritos?id_usuario=eq.$uid&select=id_favorito,id_producto'), headers: supabaseHeaders)
+          .timeout(const Duration(seconds: 6));
+      int cCount = 0;
+      if (cartRes.statusCode == 200) {
+        for (final row in (json.decode(cartRes.body) as List)) {
+          cCount += (row['cantidad'] as int?) ?? 1;
+        }
+      }
+      int fCount = 0;
+      final loadedFavIds = <int>{};
+      if (favRes.statusCode == 200) {
+        final favList = json.decode(favRes.body) as List;
+        fCount = favList.length;
+        for (final row in favList) {
+          final pid = int.tryParse((row['id_producto'] ?? '').toString());
+          if (pid != null) loadedFavIds.add(pid);
+        }
+      }
+      if (mounted) {
+        setState(() {
+          _cartCount = cCount;
+          _favCount = fCount;
+          _favoriteIds
+            ..clear()
+            ..addAll(loadedFavIds);
+        });
+      }
+    } catch (e) {
+      debugPrint('NEXA Watch initial sync error: $e');
+    }
   }
 
   Future<void> _fetchOffers() async {
     try {
       final res = await http.get(
         Uri.parse('$baseUrl/api/products'),
-      ).timeout(const Duration(seconds: 4));
+      ).timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = json.decode(res.body);
         final all = data['products'] as List? ?? [];
@@ -919,6 +869,7 @@ class _WatchHomeScreenState extends State<WatchHomeScreen> {
 
   // Called when user taps "Agregar al carrito"
   void _onAddToCart(dynamic item) {
+    if (_isActionBusy) return;
     if (_purchaseAuthorized) {
       _addToCart(item);
     } else {
@@ -933,48 +884,234 @@ class _WatchHomeScreenState extends State<WatchHomeScreen> {
 
   // Called when user taps "Favoritos"
   void _onFavorite(dynamic item) {
+    if (_isActionBusy) return;
     _toggleFavorite(item);
   }
 
   Future<void> _addToCart(dynamic item) async {
-    setState(() => _cartCount++);
-    _toast('¡Agregado al carrito!');
+    setState(() => _isActionBusy = true);
+    final prodId = item['id_producto'] ?? 1;
+    final uid = await _ensureUserId();
+    bool savedToSupabase = false;
+
+    if (uid != null) {
+      try {
+        final checkRes = await http
+            .get(
+              Uri.parse('$supabaseUrl/rest/v1/carrito_items?id_usuario=eq.$uid&id_producto=eq.$prodId&select=id_carrito,cantidad'),
+              headers: supabaseHeaders,
+            )
+            .timeout(const Duration(seconds: 8));
+        if (checkRes.statusCode == 200) {
+          final rows = json.decode(checkRes.body) as List;
+          final nowIso = DateTime.now().toUtc().toIso8601String();
+          if (rows.isNotEmpty) {
+            final idCarrito = rows[0]['id_carrito'];
+            final newQty = ((rows[0]['cantidad'] as int?) ?? 1) + 1;
+            final patchRes = await http
+                .patch(
+                  Uri.parse('$supabaseUrl/rest/v1/carrito_items?id_carrito=eq.$idCarrito'),
+                  headers: supabaseHeaders,
+                  body: json.encode({'cantidad': newQty, 'fecha_agregado': nowIso}),
+                )
+                .timeout(const Duration(seconds: 8));
+            savedToSupabase = patchRes.statusCode >= 200 && patchRes.statusCode < 300;
+          } else {
+            final postRes = await http
+                .post(
+                  Uri.parse('$supabaseUrl/rest/v1/carrito_items'),
+                  headers: supabaseHeaders,
+                  body: json.encode({
+                    'id_usuario': uid,
+                    'id_producto': prodId,
+                    'cantidad': 1,
+                    'fecha_agregado': nowIso,
+                  }),
+                )
+                .timeout(const Duration(seconds: 8));
+            savedToSupabase = postRes.statusCode >= 200 && postRes.statusCode < 300;
+          }
+        }
+      } catch (e) {
+        debugPrint('NEXA Watch Supabase cart error: $e');
+      }
+    }
+
+    // También notifica al endpoint web de Vercel para WatchCartSync
     try {
       await http.post(
         Uri.parse('$baseUrl/api/watch/cart'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({
           'token': widget.watchToken,
+          'userId': uid,
           'product': {
-            'id_producto': item['id_producto'] ?? 1,
+            'id_producto': prodId,
             'nombre': item['nombre'],
             'precio': item['precio'],
             'url_imagen': item['url_imagen'],
             'cantidad': 1,
           },
         }),
-      ).timeout(const Duration(seconds: 4));
+      ).timeout(const Duration(seconds: 6));
     } catch (_) {}
+
+    if (mounted) {
+      setState(() {
+        _isActionBusy = false;
+        if (savedToSupabase) _cartCount++;
+      });
+      _toast(savedToSupabase ? '¡Añadido al carrito! 🛒' : 'Error al sincronizar carrito');
+    }
   }
 
   Future<void> _toggleFavorite(dynamic item) async {
-    setState(() => _favCount++);
-    _toast('¡Guardado en favoritos! ❤️');
+    setState(() => _isActionBusy = true);
+    final prodId = int.tryParse((item['id_producto'] ?? '1').toString()) ?? 1;
+    final uid = await _ensureUserId();
+    bool savedToSupabase = false;
+    bool added = true;
+
+    if (uid != null) {
+      try {
+        final checkRes = await http
+            .get(
+              Uri.parse('$supabaseUrl/rest/v1/favoritos?id_usuario=eq.$uid&id_producto=eq.$prodId&select=id_favorito'),
+              headers: supabaseHeaders,
+            )
+            .timeout(const Duration(seconds: 8));
+        if (checkRes.statusCode == 200) {
+          final rows = json.decode(checkRes.body) as List;
+          if (rows.isNotEmpty) {
+            final idFav = rows[0]['id_favorito'];
+            final delRes = await http
+                .delete(
+                  Uri.parse('$supabaseUrl/rest/v1/favoritos?id_favorito=eq.$idFav'),
+                  headers: supabaseHeaders,
+                )
+                .timeout(const Duration(seconds: 8));
+            savedToSupabase = delRes.statusCode >= 200 && delRes.statusCode < 300;
+            added = false;
+          } else {
+            final postRes = await http
+                .post(
+                  Uri.parse('$supabaseUrl/rest/v1/favoritos'),
+                  headers: supabaseHeaders,
+                  body: json.encode({'id_usuario': uid, 'id_producto': prodId}),
+                )
+                .timeout(const Duration(seconds: 8));
+            savedToSupabase = postRes.statusCode >= 200 && postRes.statusCode < 300;
+            added = true;
+          }
+        }
+      } catch (e) {
+        debugPrint('NEXA Watch Supabase favorites error: $e');
+      }
+    }
+
     try {
       await http.post(
         Uri.parse('$baseUrl/api/watch/favorites'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({
           'token': widget.watchToken,
+          'userId': uid,
           'product': {
-            'id_producto': item['id_producto'] ?? 1,
+            'id_producto': prodId,
             'nombre': item['nombre'],
             'precio': item['precio'],
             'url_imagen': item['url_imagen'],
           },
         }),
-      ).timeout(const Duration(seconds: 4));
+      ).timeout(const Duration(seconds: 6));
     } catch (_) {}
+
+    if (mounted) {
+      setState(() {
+        _isActionBusy = false;
+        if (savedToSupabase) {
+          if (added) {
+            _favoriteIds.add(prodId);
+            _favCount++;
+          } else {
+            _favoriteIds.remove(prodId);
+            if (_favCount > 0) _favCount--;
+          }
+        }
+      });
+      if (savedToSupabase) {
+        _toast(added ? '¡Guardado en Favoritos! ❤️' : 'Quitado de favoritos');
+      } else {
+        _toast('Error al guardar favorito');
+      }
+    }
+  }
+
+  void _showSyncSummarySheet() {
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: const Color(0xFF1A1714),
+        insetPadding: const EdgeInsets.all(22),
+        shape: const CircleBorder(
+          side: BorderSide(color: Color(0xFFB8860B), width: 1.2),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text(
+                'RESUMEN NEXA',
+                style: TextStyle(
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.5,
+                  color: Color(0xFFB8860B),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '🛒 $_cartCount en carrito\n❤️ $_favCount favoritos',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Sincronizado en vivo con\nWeb y App Móvil',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 6.5, color: Colors.grey),
+              ),
+              const SizedBox(height: 8),
+              GestureDetector(
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  _resolveUserAndSyncCounts();
+                  _toast('Sincronizando con Supabase...');
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFC85A2A),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    'ACTUALIZAR',
+                    style: TextStyle(fontSize: 7, fontWeight: FontWeight.w800, color: Colors.white),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _handlePinKey(String value) {
@@ -1019,23 +1156,15 @@ class _WatchHomeScreenState extends State<WatchHomeScreen> {
       } else {
         _toast('Error al consultar PIN en Supabase');
       }
-    } catch (_) {
-      // Fallback: verify against entered pin if offline
-      if (enteredPin.length == 4) {
-        setState(() {
-          _purchaseAuthorized = true;
-          _isAuthorizingPurchase = false;
-        });
-        _addToCart(_pendingItem);
-        return;
-      }
-      _toast('Error de conexión');
+    } catch (e) {
+      debugPrint('NEXA PIN Error: $e');
+      _toast('Error de conexión al validar PIN');
     }
   }
 
   void _logout() {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const WatchPinAuthScreen()),
+      MaterialPageRoute(builder: (_) => const WatchQrLoginScreen()),
     );
   }
 
@@ -1106,28 +1235,28 @@ class _WatchHomeScreenState extends State<WatchHomeScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const SizedBox(height: 4),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text('OFERTAS',
-                          style: TextStyle(
-                              fontSize: 10, fontWeight: FontWeight.w900,
-                              letterSpacing: 2.5, color: Color(0xFFB8860B))),
-                      if (_cartCount > 0) ...[
+                  GestureDetector(
+                    onTap: _showSyncSummarySheet,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('OFERTAS',
+                            style: TextStyle(
+                                fontSize: 10, fontWeight: FontWeight.w900,
+                                letterSpacing: 2.5, color: Color(0xFFB8860B))),
                         const SizedBox(width: 4),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                           decoration: BoxDecoration(
                               color: const Color(0xFFC85A2A),
                               borderRadius: BorderRadius.circular(6)),
                           child: Text('🛒$_cartCount',
                               style: const TextStyle(fontSize: 6.5, color: Colors.white, fontWeight: FontWeight.bold)),
                         ),
-                      ],
-                      if (_favCount > 0) ...[
                         const SizedBox(width: 3),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                           decoration: BoxDecoration(
                               color: const Color(0xFF8B1A1A),
                               borderRadius: BorderRadius.circular(6)),
@@ -1135,7 +1264,7 @@ class _WatchHomeScreenState extends State<WatchHomeScreen> {
                               style: const TextStyle(fontSize: 6.5, color: Colors.white, fontWeight: FontWeight.bold)),
                         ),
                       ],
-                    ],
+                    ),
                   ),
                   const SizedBox(height: 2),
                   GestureDetector(
@@ -1162,11 +1291,16 @@ class _WatchHomeScreenState extends State<WatchHomeScreen> {
                             child: CircularProgressIndicator(color: Color(0xFFC85A2A), strokeWidth: 2)))
                     : PageView.builder(
                         itemCount: _offers.length,
+                        onPageChanged: (idx) => setState(() => _currentPage = idx),
                         itemBuilder: (context, index) {
                           final item = _offers[index];
+                          final prodId = int.tryParse((item['id_producto'] ?? '0').toString()) ?? 0;
+                          final isFav = _favoriteIds.contains(prodId);
                           final category = item['categorias']?['nombre'] ?? item['categoria'] ?? 'OBJETOS';
                           final badge = item['badge'] ?? '';
                           final icon = _getIcon(item);
+                          final rawPrice = double.tryParse((item['precio'] ?? '0').toString()) ?? 0.0;
+                          final formattedPrice = rawPrice.toStringAsFixed(2);
 
                           return Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -1202,7 +1336,7 @@ class _WatchHomeScreenState extends State<WatchHomeScreen> {
                               const SizedBox(height: 3),
                               // Icon
                               Container(
-                                width: 38, height: 38,
+                                width: 36, height: 36,
                                 decoration: BoxDecoration(
                                   color: const Color(0xFF1E1E1E),
                                   shape: BoxShape.circle,
@@ -1210,12 +1344,12 @@ class _WatchHomeScreenState extends State<WatchHomeScreen> {
                                       color: const Color(0xFFB8860B).withOpacity(0.5), width: 1),
                                 ),
                                 alignment: Alignment.center,
-                                child: Text(icon, style: const TextStyle(fontSize: 18)),
+                                child: Text(icon, style: const TextStyle(fontSize: 17)),
                               ),
-                              const SizedBox(height: 3),
+                              const SizedBox(height: 2),
                               Text(category.toString().toUpperCase(),
                                   style: const TextStyle(
-                                      fontSize: 6.5, letterSpacing: 1.5,
+                                      fontSize: 6, letterSpacing: 1.5,
                                       color: Color(0xFFB8860B), fontWeight: FontWeight.w800)),
                               const SizedBox(height: 1),
                               Text(
@@ -1224,65 +1358,79 @@ class _WatchHomeScreenState extends State<WatchHomeScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                    fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
+                                    fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.white),
                               ),
-                              Text('\$${item['precio']}',
+                              Text('\$$formattedPrice',
                                   style: const TextStyle(
-                                      fontSize: 10.5, fontWeight: FontWeight.w800,
+                                      fontSize: 10, fontWeight: FontWeight.w800,
                                       color: Color(0xFFC85A2A))),
-                              const SizedBox(height: 5),
+                              const SizedBox(height: 4),
                               // Action buttons row
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  // Add to Cart button
-                                  GestureDetector(
-                                    onTap: () => _onAddToCart(item),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFC85A2A),
-                                        borderRadius: BorderRadius.circular(14),
-                                      ),
-                                      child: const Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(Icons.shopping_cart_outlined, size: 8, color: Colors.white),
-                                          SizedBox(width: 3),
-                                          Text('CARRITO',
-                                              style: TextStyle(
-                                                  fontSize: 7, letterSpacing: 0.5,
-                                                  color: Colors.white, fontWeight: FontWeight.w900)),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 5),
-                                  // Favorites button
-                                  GestureDetector(
-                                    onTap: () => _onFavorite(item),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF2A1A1A),
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(
-                                            color: const Color(0xFFC85A2A).withOpacity(0.5), width: 0.5),
-                                      ),
-                                      child: const Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(Icons.favorite_border_rounded, size: 8, color: Color(0xFFC85A2A)),
-                                          SizedBox(width: 3),
-                                          Text('FAV',
-                                              style: TextStyle(
-                                                  fontSize: 7, color: Color(0xFFC85A2A),
-                                                  fontWeight: FontWeight.w900)),
-                                        ],
+                              Opacity(
+                                opacity: _isActionBusy ? 0.6 : 1.0,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    // Add to Cart button
+                                    GestureDetector(
+                                      onTap: _isActionBusy ? null : () => _onAddToCart(item),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFC85A2A),
+                                          borderRadius: BorderRadius.circular(14),
+                                        ),
+                                        child: const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.shopping_cart_outlined, size: 8, color: Colors.white),
+                                            SizedBox(width: 3),
+                                            Text('CARRITO',
+                                                style: TextStyle(
+                                                    fontSize: 7, letterSpacing: 0.5,
+                                                    color: Colors.white, fontWeight: FontWeight.w900)),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 5),
+                                    // Favorites button (highlights when saved)
+                                    GestureDetector(
+                                      onTap: _isActionBusy ? null : () => _onFavorite(item),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4.5),
+                                        decoration: BoxDecoration(
+                                          color: isFav ? const Color(0xFF8B1A1A) : const Color(0xFF2A1A1A),
+                                          borderRadius: BorderRadius.circular(14),
+                                          border: Border.all(
+                                              color: isFav
+                                                  ? const Color(0xFFFF8A80)
+                                                  : const Color(0xFFC85A2A).withOpacity(0.5),
+                                              width: 0.7),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                              size: 8.5,
+                                              color: isFav ? Colors.white : const Color(0xFFC85A2A),
+                                            ),
+                                            const SizedBox(width: 3),
+                                            Text(
+                                              isFav ? 'FAV ✓' : 'FAV',
+                                              style: TextStyle(
+                                                fontSize: 7,
+                                                color: isFav ? Colors.white : const Color(0xFFC85A2A),
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           );
@@ -1290,14 +1438,39 @@ class _WatchHomeScreenState extends State<WatchHomeScreen> {
                       ),
               ),
 
-              // Swipe hint
+              // Pagination Dots + Swipe hint
+              if (_offers.length > 1)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(
+                      _offers.length > 7 ? 7 : _offers.length,
+                      (i) {
+                        final active = (_currentPage % (_offers.length > 7 ? 7 : _offers.length)) == i;
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                          width: active ? 9 : 3.5,
+                          height: 3.5,
+                          decoration: BoxDecoration(
+                            color: active ? const Color(0xFFC85A2A) : Colors.white24,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.chevron_left_rounded, size: 10, color: Colors.grey.withOpacity(0.6)),
-                  const Text('DESLIZA',
-                      style: TextStyle(fontSize: 6, color: Colors.grey, letterSpacing: 1)),
-                  Icon(Icons.chevron_right_rounded, size: 10, color: Colors.grey.withOpacity(0.6)),
+                  Icon(Icons.chevron_left_rounded, size: 9, color: Colors.grey.withOpacity(0.6)),
+                  Text(
+                    _offers.isNotEmpty ? '${_currentPage + 1}/${_offers.length} · DESLIZA' : 'DESLIZA',
+                    style: const TextStyle(fontSize: 5.5, color: Colors.grey, letterSpacing: 0.8),
+                  ),
+                  Icon(Icons.chevron_right_rounded, size: 9, color: Colors.grey.withOpacity(0.6)),
                 ],
               ),
               const SizedBox(height: 2),
@@ -1310,27 +1483,26 @@ class _WatchHomeScreenState extends State<WatchHomeScreen> {
 
   Widget _buildPinPad() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+      padding: const EdgeInsets.fromLTRB(28, 12, 28, 14),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(height: 2),
           const Text('CONFIRMAR CON PIN',
               style: TextStyle(
-                  fontSize: 8, fontWeight: FontWeight.w900,
+                  fontSize: 7.5, fontWeight: FontWeight.w900,
                   color: Color(0xFFB8860B), letterSpacing: 0.5)),
           const SizedBox(height: 2),
           Text(
             _pendingItem != null ? _pendingItem['nombre'] ?? '' : '',
             maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 7.5, color: Color(0xFFF5F0EB), fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 7, color: Color(0xFFF5F0EB), fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 3),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(4, (i) => Container(
               margin: const EdgeInsets.symmetric(horizontal: 3),
-              width: 7, height: 7,
+              width: 6.5, height: 6.5,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: i < _purchasePin.length
@@ -1339,13 +1511,15 @@ class _WatchHomeScreenState extends State<WatchHomeScreen> {
               ),
             )),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 3),
           Expanded(
-            child: GridView.count(
-              crossAxisCount: 3,
-              childAspectRatio: 1.85,
-              mainAxisSpacing: 2,
-              crossAxisSpacing: 3,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: GridView.count(
+                crossAxisCount: 3,
+                childAspectRatio: 2.1,
+                mainAxisSpacing: 2.5,
+                crossAxisSpacing: 4,
               physics: const NeverScrollableScrollPhysics(),
               children: [
                 ...'123456789'.split('').map(_buildPinBtn),
@@ -1359,9 +1533,10 @@ class _WatchHomeScreenState extends State<WatchHomeScreen> {
                       _purchasePin = _purchasePin.substring(0, _purchasePin.length - 1);
                     }
                   }),
-                  icon: const Icon(Icons.backspace_outlined, size: 11, color: Color(0xFFC85A2A)),
-                ),
-              ],
+                    icon: const Icon(Icons.backspace_outlined, size: 11, color: Color(0xFFC85A2A)),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 2),

@@ -1,17 +1,43 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 
+function CartItemThumb({ src, alt }) {
+  const [imgSrc, setImgSrc] = useState(src || '/images/products/travertine_tray.png');
+  return (
+    <Image
+      src={imgSrc}
+      alt={alt}
+      width={80}
+      height={80}
+      onError={() => setImgSrc('/images/products/travertine_tray.png')}
+    />
+  );
+}
+
 export default function CartDrawer() {
   const { items, isDrawerOpen, closeDrawer, removeFromCart, updateQuantity, totalPrice } = useCart();
 
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') closeDrawer();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isDrawerOpen, closeDrawer]);
+
   return (
     <>
-      {isDrawerOpen && (
-        <div className="cart-drawer-overlay" onClick={closeDrawer} id="cart-overlay" />
-      )}
+      <div
+        className={`cart-drawer-overlay ${isDrawerOpen ? 'open' : ''}`}
+        onClick={closeDrawer}
+        id="cart-overlay"
+        aria-hidden={!isDrawerOpen}
+      />
       <aside className={`cart-drawer ${isDrawerOpen ? 'open' : ''}`} id="cart-drawer" aria-label="Carrito de compras">
         <div className="cart-drawer-header">
           <div className="cart-drawer-header-title">
@@ -51,12 +77,7 @@ export default function CartDrawer() {
               {items.map((item) => (
                 <div className="cart-item" key={item.id_producto} id={`cart-item-${item.id_producto}`}>
                   <div className="cart-item-image">
-                    <Image
-                      src={item.url_imagen || '/images/products/travertine_tray.png'}
-                      alt={item.nombre}
-                      width={80}
-                      height={80}
-                    />
+                    <CartItemThumb src={item.url_imagen} alt={item.nombre} />
                   </div>
                   <div className="cart-item-details">
                     <h4 className="cart-item-name">{item.nombre}</h4>

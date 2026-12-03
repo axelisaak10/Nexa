@@ -81,7 +81,7 @@ export default function LoginPage() {
     setLoading(false);
   };
 
-  // Watch QR login
+  // Watch QR pairing redirect (vincula el reloj con la cuenta real de Supabase)
   const handleWatchLogin = async (e) => {
     e.preventDefault();
     setWatchError('');
@@ -92,30 +92,7 @@ export default function LoginPage() {
       setWatchLoading(false);
       return;
     }
-    try {
-      const res = await fetch('/api/watch/qr-session', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: code, userId: 'demo-user' }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        localStorage.setItem('nexa-watch-token', code);
-        const result = await login('demo@nexa.com', 'demo1234');
-        if (result.success) {
-          showToast('¡Sesión iniciada desde Smartwatch! 🕐', 'success');
-          router.push('/');
-        } else {
-          showToast('Código QR válido. Iniciando sesión...', 'success');
-          router.push('/');
-        }
-      } else {
-        setWatchError(data.error || 'Código inválido o expirado.');
-      }
-    } catch {
-      setWatchError('Error de conexión. Intenta de nuevo.');
-    }
-    setWatchLoading(false);
+    router.push(`/auth/watch?token=${encodeURIComponent(code)}`);
   };
 
   return (

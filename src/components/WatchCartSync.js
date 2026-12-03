@@ -2,36 +2,76 @@
 
 import { useEffect, useRef } from 'react';
 import { useCart } from '@/context/CartContext';
+import { useFavorites } from '@/context/FavoritesContext';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 
 /**
- * Invisible component that polls /api/watch/cart every 3 seconds.
- * When items are found, it adds them to the web cart.
- * Reads the watch session token from localStorage ('nexa-watch-token').
+ * Sincroniza en segundo plano los cambios hechos desde el Smartwatch o la app móvil
+ * contra Supabase sin duplicar productos existentes en el carrito local.
  */
 export default function WatchCartSync() {
-  const { addToCart } = useCart();
-  const lastSyncRef = useRef(0);
-  const intervalRef = useRef(null);
+  const { refreshCart } = useCart();
+  const { refreshFavorites } = useFavorites();
+  const { user } = useAuth();
+  const { showToast } = useToast();
+  const lastSyncRef = useRef(Date.now());
+  const lastFavCountRef = useRef(null);
 
   useEffect(() => {
-    const poll = async () => {
+    lastSyncRef.current = Date.now();
+
+    const syncAll = async () => {
       const token = localStorage.getItem('nexa-watch-token');
-      if (!token) return;
+      if (!token && !user) return;
 
       try {
-        const res = await fetch(`/api/watch/cart?token=${token}&since=${lastSyncRef.current}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data.items && data.items.length > 0) {
-          data.items.forEach(item => addToCart(item, item.cantidad || 1));
-          lastSyncRef.current = data.lastUpdated;
+        if (token) {
+          const [cartRes, favRes] = await Promise.all([
+            fetch(`/api/watch/cart?token=${token}&since=${lastSyncRef.current}`),
+            fetch(`/api/watch/favorites?token=${token}`)
+          ]);
+
+          if (cartRes.ok) {
+            const cartData = await cartRes.json();
+            if (cartData.items && cartData.items.length > 0 && cartData.lastUpdated > lastSyncRef.current) {
+              lastSyncRef.current = cartData.lastUpdated;
+              await refreshCart();
+              showToast('⌚ Carrito actualizado desde tu Smartwatch', 'success');
+            }
+          }
+
+          if (favRes.ok) {
+            const favData = await favRes.json();
+            if (Array.isArray(favData.items)) {
+              if (lastFavCountRef.current !== null && favData.items.length !== lastFavCountRef.current) {
+                await refreshFavorites();
+              }
+              lastFavCountRef.current = favData.items.length;
+            }
+          }
+        } else if (user) {
+          await Promise.all([refreshCart(), refreshFavorites()]);
         }
-      } catch {}
+      } catch {
+        // Silencioso en caso de pérdida temporal de red
+      }
     };
 
-    intervalRef.current = setInterval(poll, 3000);
-    return () => clearInterval(intervalRef.current);
-  }, [addToCart]);
+    const interval = setInterval(syncAll, 5000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible' && user) {
+        refreshCart();
+        refreshFavorites();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [user, refreshCart, refreshFavorites, showToast]);
 
   return null;
 }

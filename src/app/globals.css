@@ -2750,6 +2750,25 @@ button {
   margin-bottom: 24px;
 }
 
+.cart-empty-btn {
+  background-color: var(--text-primary);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 24px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.cart-empty-btn:hover {
+  background-color: var(--accent, #C85A2A);
+  transform: translateY(-1px);
+}
+
 .cart-actions-column {
   display: flex;
   flex-direction: column;
@@ -3540,29 +3559,31 @@ button {
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255,255,255,0.15);
-  background: rgba(255,255,255,0.05);
-  color: var(--text-primary, #f5f0eb);
-  font-size: 1.5rem;
-  font-weight: 400;
+  border: 1.5px solid var(--border, #D8CFB8);
+  background: #FBF9F6;
+  color: var(--text-primary, #1A1A1A);
+  font-size: 1.45rem;
+  font-weight: 500;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s, transform 0.1s, border-color 0.15s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: background 0.15s, transform 0.1s, border-color 0.15s, color 0.15s;
 }
 .pin-pad-key:hover {
-  background: rgba(200,90,42,0.18);
-  border-color: var(--primary, #C85A2A);
+  background: rgba(200,90,42,0.12);
+  border-color: var(--accent, #C85A2A);
+  color: var(--accent, #C85A2A);
   transform: scale(1.05);
 }
 .pin-pad-key:active {
   transform: scale(0.95);
-  background: rgba(200,90,42,0.3);
+  background: rgba(200,90,42,0.22);
 }
 .pin-pad-del {
-  background: rgba(255,255,255,0.03);
-  color: var(--text-secondary, rgba(245,240,235,0.55));
+  background: #F3EEE7;
+  color: var(--text-secondary, #6B6B6B);
 }
 
 /* =========================================
@@ -3615,7 +3636,7 @@ button {
 .auth-step-line {
   flex: 1;
   height: 2px;
-  background: rgba(255,255,255,0.1);
+  background: var(--border, #E4DBD0);
   margin-bottom: 20px;
   min-width: 40px;
 }
@@ -4083,4 +4104,100 @@ button {
   .header-studio-btn { padding: 6px; font-size: .6rem; }
   .header-studio-btn span { display: none; }
   .header-nav-btn { padding: 6px; font-size: .65rem; }
+}
+
+
+/* =========================================
+   UX & VISUAL POLISH OVERRIDES (WEB)
+   ========================================= */
+.product-card-favorite.active {
+  color: #C85A2A;
+  background-color: #FFF4EE;
+  box-shadow: 0 4px 12px rgba(200, 90, 42, 0.22);
+}
+
+.product-card-quick-add {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  padding: 10px 14px;
+  background-color: rgba(26, 26, 26, 0.92);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease;
+  z-index: 4;
+  backdrop-filter: blur(4px);
+}
+
+.product-card:hover .product-card-quick-add,
+.product-card:focus-within .product-card-quick-add {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.product-card-quick-add:hover {
+  background-color: var(--accent, #C85A2A);
+}
+
+.product-card-quick-add.added {
+  opacity: 1;
+  transform: translateY(0);
+  background-color: #2E7D32;
+}
+
+@media (hover: none), (max-width: 767px) {
+  .product-card-quick-add {
+    opacity: 1;
+    transform: translateY(0);
+    padding: 9px 12px;
+    font-size: 0.68rem;
+  }
+}
+
+.watch-login-toggle:hover {
+  border-color: var(--accent, #C85A2A);
+  color: var(--accent, #C85A2A);
+  background-color: rgba(200, 90, 42, 0.05);
+}
+
+.watch-form {
+  background: var(--bg-primary, #FBF9F6);
+  border: 1px solid var(--border, #E6DEC9);
+}
+
+.watch-submit-btn {
+  background: var(--text-primary, #1A1A1A) !important;
+  border: 1px solid var(--accent, #C85A2A) !important;
+  color: #FFFFFF !important;
+}
+
+.watch-submit-btn:hover:not(:disabled) {
+  background: var(--accent, #C85A2A) !important;
+  color: #FFFFFF !important;
+}
+
+.watch-token-badge {
+  color: var(--text-secondary, #6B6B6B);
+}
+
+.watch-token-badge strong {
+  color: var(--accent, #C85A2A);
+}
+
+.pin-pad-title {
+  color: var(--text-primary, #1A1A1A);
+}
+
+.pin-pad-subtitle {
+  color: var(--text-secondary, #6B6B6B);
 }

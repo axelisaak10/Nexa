@@ -12,6 +12,22 @@ export function FavoritesProvider({ children }) {
   const { user, fetchWithAuth } = useAuth();
   const { showToast } = useToast();
 
+  const refreshFavorites = useCallback(async () => {
+    try {
+      const res = await fetchWithAuth('/api/favorites');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && Array.isArray(data.favorites)) {
+          setFavorites(data.favorites);
+          return data.favorites;
+        }
+      }
+    } catch (e) {
+      console.error('Error refreshing favorites from DB:', e);
+    }
+    return null;
+  }, [fetchWithAuth]);
+
   useEffect(() => {
     let isMounted = true;
     const fetchFavs = async () => {
@@ -22,6 +38,8 @@ export function FavoritesProvider({ children }) {
           if (data.success && Array.isArray(data.favorites) && isMounted) {
             setFavorites(data.favorites);
           }
+        } else if (!user && isMounted) {
+          setFavorites([]);
         }
       } catch (e) {
         console.error('Error fetching favorites from DB:', e);
@@ -77,7 +95,7 @@ export function FavoritesProvider({ children }) {
   const clearFavorites = useCallback(() => setFavorites([]), []);
 
   return (
-    <FavoritesContext.Provider value={{ favorites, toggleFavorite, isFavorite, clearFavorites, mounted }}>
+    <FavoritesContext.Provider value={{ favorites, toggleFavorite, isFavorite, clearFavorites, refreshFavorites, mounted }}>
       {children}
     </FavoritesContext.Provider>
   );

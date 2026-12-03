@@ -17,7 +17,7 @@ export default function Header() {
   const favCount = favorites.length;
   const dropdownRef = useRef(null);
 
-  const isAdmin = user && (user.id_rol === 1 || user.email === 'admin@nexa.com');
+  const isAdmin = user && user.id_rol === 1;
 
   // Close user dropdown when clicking outside
   useEffect(() => {
