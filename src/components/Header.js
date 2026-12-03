@@ -18,6 +18,7 @@ export default function Header() {
   const dropdownRef = useRef(null);
 
   const isAdmin = user && user.id_rol === 1;
+  const isCourierOrAdmin = user && (user.id_rol === 1 || user.id_rol === 3);
 
   // Close user dropdown when clicking outside
   useEffect(() => {
@@ -67,6 +68,12 @@ export default function Header() {
               </svg>
               <span>STUDIO 3D</span>
             </Link>
+
+            {isCourierOrAdmin && (
+              <Link href="/repartidor" className="header-nav-btn header-panel-btn" id="courier-link">
+                🛵 ENVÍOS
+              </Link>
+            )}
 
             {isAdmin && (
               <Link href="/dashboard" className="header-nav-btn header-panel-btn" id="dashboard-link">

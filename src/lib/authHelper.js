@@ -15,5 +15,14 @@ export function getSession(request) {
 
 export function isAdmin(session) {
   if (!session) return false;
-  return session.id_rol === 1 || session.email === 'admin@nexa.com';
+  return session.id_rol === 1;
+}
+
+export function isCourier(session) {
+  if (!session) return false;
+  return session.id_rol === 3;
+}
+
+export function isCourierOrAdmin(session) {
+  return isAdmin(session) || isCourier(session);
 }

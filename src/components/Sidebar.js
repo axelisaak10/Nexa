@@ -228,6 +228,12 @@ export default function Sidebar({ isOpen, onClose }) {
               <span className="footer-link-text">EXPLORAR TODO EL CATÁLOGO</span>
               <span className="arrow">→</span>
             </Link>
+            {(user?.id_rol === 1 || user?.id_rol === 3) && (
+              <Link href="/repartidor" className="sidebar-footer-link studio-highlight" onClick={onClose}>
+                <span className="footer-link-text">🛵 PANEL DE REPARTIDOR</span>
+                <span className="arrow">→</span>
+              </Link>
+            )}
             {isAdmin && (
               <Link href="/dashboard" className="sidebar-footer-link admin-highlight" onClick={onClose}>
                 <span className="footer-link-text">PANEL DE ADMINISTRACIÓN</span>

@@ -240,8 +240,19 @@ export default function OrderTracking({ orderId }) {
         </button>
       </section>
 
-      {/* Publicador GPS real para Administradores */}
-      {user.id_rol === 1 && current?.order?.estado_pedido === 'Enviado' && (
+      {/* Publicador GPS real y acceso rápido al Panel de Repartidor */}
+      {(user.id_rol === 1 || user.id_rol === 3) && (
+        <section className="tracking-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <div>
+            <span className="tracking-eyebrow">CONTROL DE REPARTO SUPABASE</span>
+            <strong>Gestionar estado y mover este envío en vivo</strong>
+          </div>
+          <Link href="/repartidor" className="btn-primary">
+            🛵 ABRIR PANEL REPARTIDOR
+          </Link>
+        </section>
+      )}
+      {(user.id_rol === 1 || user.id_rol === 3) && current?.order?.estado_pedido === 'Enviado' && (
         <DeliveryPublisher key={orderId} orderId={orderId} />
       )}
     </div>

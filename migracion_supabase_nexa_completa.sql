@@ -159,3 +159,22 @@ FROM information_schema.columns
 WHERE table_schema = 'public'
   AND table_name IN ('pedidos', 'favoritos', 'carrito_items', 'order_tracking', 'soporte_mensajes')
 ORDER BY table_name, ordinal_position;
+
+
+-- =========================================================================
+-- 8. ROL REPARTIDOR (id_rol = 3) Y CUENTA OFICIAL DE REPARTIDOR (BCRYPT $2b$10$)
+-- =========================================================================
+INSERT INTO public.roles (id_rol, nombre_rol)
+VALUES (3, 'Repartidor')
+ON CONFLICT (id_rol) DO NOTHING;
+
+INSERT INTO public.usuarios (nombre, email, password_hash, id_rol, is_enabled)
+VALUES (
+  'Carlos Mendoza (Repartidor)',
+  'repartidor@nexa.com',
+  '$2b$10$ItpjojxqOyg/1IGdldp0WeTf7PIlNTGOXhMC.QwvoKLAHpU0caQ8m',
+  3,
+  true
+)
+ON CONFLICT (email) DO UPDATE
+SET id_rol = 3, is_enabled = true;

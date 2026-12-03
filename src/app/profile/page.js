@@ -148,7 +148,8 @@ export default function ProfilePage() {
     );
   }
 
-  const isAdmin = user.id_rol === 1 || user.email === 'admin@nexa.com';
+  const isAdmin = user.id_rol === 1;
+  const isCourier = user.id_rol === 3;
   const fullAddress = [profileForm.calle_numero, profileForm.colonia, profileForm.ciudad, profileForm.codigo_postal].filter(Boolean).join(', ');
 
   return (
@@ -169,6 +170,11 @@ export default function ProfilePage() {
             >
               🔒 CONFIGURAR PIN (4 DÍGITOS)
             </button>
+            {(isAdmin || isCourier) && (
+              <Link href="/repartidor" className="btn-primary" style={{ backgroundColor: '#1A1A1A' }}>
+                🛵 PANEL REPARTIDOR →
+              </Link>
+            )}
             {isAdmin && (
               <Link href="/dashboard" className="btn-primary" style={{ backgroundColor: 'var(--accent)' }}>
                 PANEL DE ADMINISTRACIÓN →
@@ -183,8 +189,8 @@ export default function ProfilePage() {
         <div className="profile-card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '12px', padding: '28px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
             <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.3rem' }}>Datos Personales y Dirección</h3>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', padding: '4px 10px', borderRadius: '12px', backgroundColor: isAdmin ? '#C85A2A' : '#1A1A1A', color: 'white', letterSpacing: '1px' }}>
-              {isAdmin ? 'ADMINISTRADOR' : 'CLIENTE'}
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', padding: '4px 10px', borderRadius: '12px', backgroundColor: isAdmin ? '#C85A2A' : isCourier ? '#1E7E34' : '#1A1A1A', color: 'white', letterSpacing: '1px' }}>
+              {isAdmin ? 'ADMINISTRADOR' : isCourier ? 'REPARTIDOR' : 'CLIENTE'}
             </span>
           </div>
 
