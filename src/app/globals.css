@@ -5538,3 +5538,316 @@ html:not([data-comfort='night']) .footer {
   border-color: var(--accent, #C85A2A);
   color: var(--accent, #C85A2A);
 }
+
+
+/* =========================================
+   CLEAN MINIMALIST LAYOUT, LIGHT SIDEBAR & MOBILE POLISH
+   ========================================= */
+.header-hamburger,
+.header-cart-btn {
+  color: #1A1A1A !important;
+  -webkit-appearance: none;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid #DFD7CD;
+  background: #FFFFFF;
+  color: #1A1A1A;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: #1A1A1A;
+  background: #FAF8F5;
+}
+
+.container {
+  padding-inline: 20px;
+}
+
+/* Header limpio en móvil (sin amontonar botones) */
+@media (max-width: 768px) {
+  .header-desktop-only {
+    display: none !important;
+  }
+
+  .header-inner {
+    padding: 0 16px !important;
+    gap: 10px !important;
+  }
+
+  .header-logo {
+    font-size: 1.25rem !important;
+    letter-spacing: 3px !important;
+  }
+
+  .header-actions {
+    gap: 10px !important;
+  }
+
+  .container {
+    padding-inline: 18px !important;
+  }
+}
+
+/* Sidebar Claro y Coherente con la Página Blanca */
+.sidebar.sidebar-light {
+  background: #FFFFFF !important;
+  color: #1A1A1A !important;
+  width: 310px;
+  max-width: 84vw;
+  height: 100dvh;
+  border-right: 1px solid #EAE4DC;
+  box-shadow: 12px 0 36px rgba(0, 0, 0, 0.08);
+  padding-top: var(--safe-top);
+}
+
+.sidebar-light .sidebar-header {
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid #F0EAE2;
+}
+
+.sidebar-light .sidebar-logo-text {
+  color: #1A1A1A !important;
+  font-size: 1.3rem;
+  letter-spacing: 4px;
+}
+
+.sidebar-light .sidebar-header-label {
+  color: #C85A2A !important;
+  font-size: 0.62rem;
+  letter-spacing: 2px;
+  margin-top: 2px;
+}
+
+.sidebar-light .sidebar-close-btn {
+  background: #F7F4F0;
+  border: 1px solid #EAE4DC;
+  color: #1A1A1A;
+  width: 34px;
+  height: 34px;
+}
+
+.sidebar-light .sidebar-close-btn:hover {
+  background: #1A1A1A;
+  color: #FFFFFF;
+}
+
+.sidebar-scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px 20px;
+}
+
+.sidebar-light .sidebar-user-card {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  background: #FAF8F5;
+  border: 1px solid #EDE7DF;
+  border-radius: 12px;
+  text-decoration: none;
+}
+
+.sidebar-light .sidebar-user-avatar {
+  background: #1A1A1A;
+  color: #FFFFFF;
+}
+
+.sidebar-light .sidebar-user-name {
+  color: #1A1A1A;
+  font-weight: 700;
+}
+
+.sidebar-light .sidebar-user-email {
+  color: #6B6B6B;
+}
+
+.sidebar-light .sidebar-user-link {
+  color: #8A8178;
+}
+
+.sidebar-light .sidebar-auth-banner {
+  margin: 0 0 18px;
+  padding: 14px;
+  background: #FAF8F5;
+  border: 1px solid #EAE4DC;
+  border-radius: 12px;
+}
+
+.sidebar-light .sidebar-auth-banner p {
+  color: #5C554E;
+  font-size: 0.8rem;
+  margin: 0 0 10px;
+}
+
+.sidebar-light .sidebar-login-btn {
+  background: #1A1A1A;
+  color: #FFFFFF;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.sidebar-quick-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #F0EAE2;
+}
+
+.sidebar-quick-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #1A1A1A;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-quick-link:hover,
+.sidebar-quick-link.active {
+  background: #FAF6F1;
+  color: #C85A2A;
+}
+
+.sidebar-quick-link.accent {
+  color: #C85A2A;
+  font-weight: 600;
+}
+
+.sidebar-quick-link .arrow {
+  font-size: 0.85rem;
+  opacity: 0.6;
+}
+
+.sidebar-light .sidebar-section {
+  margin-bottom: 8px;
+}
+
+.sidebar-light .sidebar-section-title {
+  color: #1A1A1A !important;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  padding: 10px 4px;
+  border-bottom: 1px solid #F2ECE4;
+}
+
+.sidebar-light .sidebar-section-title:hover {
+  color: #C85A2A !important;
+}
+
+.sidebar-light .sidebar-subitems {
+  padding: 6px 0 10px 6px;
+  gap: 2px;
+}
+
+.sidebar-light .sidebar-subitem-link {
+  color: #5E5750;
+  font-size: 0.86rem;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+
+.sidebar-light .sidebar-subitem-link:hover {
+  background: #FAF6F1;
+  color: #1A1A1A;
+}
+
+.sidebar-light .sidebar-footer-container {
+  padding: 14px 20px calc(16px + var(--safe-bottom));
+  border-top: 1px solid #F0EAE2;
+  background: #FFFFFF;
+}
+
+.sidebar-light .sidebar-logout-btn {
+  width: 100%;
+  justify-content: center;
+  margin: 0 0 12px;
+  border: 1px solid #F2D2CE;
+  color: #B71C1C;
+  background: #FFF9F8;
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+
+.sidebar-brand-minimal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: #8C847B;
+}
+
+.sidebar-brand-minimal span {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  color: #1A1A1A;
+}
+
+.sidebar-brand-minimal small {
+  font-size: 0.68rem;
+}
+
+/* Barra Inferior Móvil Ultra Minimalista */
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border-top: 1px solid #EFEAE3 !important;
+    padding: 8px 6px calc(8px + var(--safe-bottom)) !important;
+    box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.04) !important;
+  }
+
+  .mobile-nav-item {
+    color: #8C857D !important;
+    gap: 4px !important;
+    font-size: 0.62rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.3px;
+    padding: 4px 6px !important;
+    min-width: 54px;
+    transition: color 0.15s ease;
+  }
+
+  .mobile-nav-item.active {
+    color: #1A1A1A !important;
+  }
+
+  .mobile-nav-item.active .mobile-nav-icon svg {
+    stroke: #C85A2A;
+  }
+
+  .mobile-nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+  }
+
+  .mobile-nav-badge {
+    top: -4px !important;
+    right: -7px !important;
+    background: #C85A2A !important;
+    font-size: 0.58rem !important;
+    min-width: 14px !important;
+    height: 14px !important;
+  }
+}

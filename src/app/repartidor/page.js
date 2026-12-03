@@ -238,13 +238,13 @@ export default function RepartidorPage() {
       <div className="tracking-top-bar">
         <div>
           <span className="tracking-eyebrow">PERFIL REPARTIDOR · SUPABASE LIVE</span>
-          <h1 className="tracking-main-title">Panel de Repartidor 🛵</h1>
+          <h1 className="tracking-main-title">Panel de Repartidor</h1>
           <p className="tracking-order-sub">
             Conectado como <strong>{user.nombre}</strong> ({user.id_rol === 3 ? 'Repartidor' : 'Administrador'})
           </p>
         </div>
         <button type="button" className="btn-secondary" onClick={fetchOrders} disabled={loading}>
-          🔄 Recargar pedidos
+          Recargar pedidos
         </button>
       </div>
 
