@@ -179,6 +179,18 @@ export default function Sidebar({ isOpen, onClose }) {
                 <span className="arrow">→</span>
               </Link>
             )}
+            <button
+              type="button"
+              className="sidebar-quick-link"
+              style={{ background: 'none', border: 'none', width: '100%', textAlign: 'left', cursor: 'pointer' }}
+              onClick={() => {
+                onClose();
+                window.dispatchEvent(new Event('nexa-open-pwa-install'));
+              }}
+            >
+              <span>Instalar App en iPhone / Móvil</span>
+              <span className="arrow">↓</span>
+            </button>
           </div>
 
           <ul className="sidebar-nav-list">
