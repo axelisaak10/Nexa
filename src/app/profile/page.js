@@ -345,13 +345,17 @@ export default function ProfilePage() {
                   </div>
 
                   <div style={{ borderTop: '1px dashed #E5DCD0', paddingTop: '12px', marginBottom: '12px' }}>
-                    <Link href={`/tracking/${pedido.id_pedido}`}>Ver seguimiento de este pedido</Link>
                     {pedido.detalles_pedido?.map((det, idx) => (
                       <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', marginBottom: '4px' }}>
                         <span>{det.cantidad}x {det.productos?.nombre || 'Producto'}</span>
                         <span style={{ fontFamily: 'var(--font-mono)' }}>${det.precio_unitario}</span>
                       </div>
                     ))}
+                    <div style={{ marginTop: '12px' }}>
+                      <Link href={`/tracking/${pedido.id_pedido}`} className="order-track-btn">
+                        📍 Rastrear Envío en Vivo
+                      </Link>
+                    </div>
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #EAE2D8', paddingTop: '10px' }}>
