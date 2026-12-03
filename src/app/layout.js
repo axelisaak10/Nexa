@@ -13,6 +13,7 @@ import MobileBottomNav from "@/components/MobileBottomNav";
 import SupportChatWidget from "@/components/SupportChatWidget";
 import WatchCartSync from "@/components/WatchCartSync";
 import DbStatusBanner from "@/components/DbStatusBanner";
+import NetworkStatusBanner from "@/components/NetworkStatusBanner";
 
 export const viewport = {
   width: "device-width",
@@ -67,6 +68,7 @@ export default function RootLayout({ children }) {
                 <MobileSensorsRuntime />
                 <WatchCartSync />
                 <DbStatusBanner />
+                <NetworkStatusBanner />
                 <div className="app-shell" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
                   <Header />
                   <main className="main-content" style={{ flexGrow: 1, paddingTop: '60px' }}>

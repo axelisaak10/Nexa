@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#C85A2A" />
+  <title>Nexa — Sin Conexión</title>
+  <style>
+    :root {
+      --bg: #FBF9F6;
+      --card: #FFFFFF;
+      --text: #1A1A1A;
+      --muted: #6B6B6B;
+      --accent: #C85A2A;
+      --border: #E6DEC9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.06);
+    }
+    .brand {
+      font-family: Georgia, serif;
+      font-size: 1.5rem;
+      letter-spacing: 4px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: rgba(200, 90, 42, 0.1);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+    }
+    h1 {
+      font-family: Georgia, serif;
+      font-size: 1.45rem;
+      margin: 0 0 10px;
+    }
+    p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      margin: 0 0 24px;
+    }
+    .btn {
+      width: 100%;
+      background: var(--text);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent); }
+    .status {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--accent);
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">NEXA</div>
+    <div class="icon">📡</div>
+    <h1>Sin conexión a internet</h1>
+    <p>
+      Estás en modo offline. Nexa PWA mantiene protegidos tus datos privados y recargará automáticamente en cuanto tu dispositivo recupere señal.
+    </p>
+    <button class="btn" id="retry-btn" type="button">Reintentar conexión</button>
+    <div class="status" id="status-msg"></div>
+  </main>
+  <script>
+    const statusMsg = document.getElementById('status-msg');
+    document.getElementById('retry-btn').addEventListener('click', () => {
+      if (navigator.onLine) {
+        window.location.reload();
+      } else {
+        statusMsg.textContent = 'Aún sin señal. Verifica tu Wi-Fi o datos móviles.';
+      }
+    });
+    window.addEventListener('online', () => {
+      statusMsg.textContent = 'Conexión detectada. Recargando Nexa...';
+      setTimeout(() => window.location.reload(), 600);
+    });
+  </script>
+</body>
+</html>
