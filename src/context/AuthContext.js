@@ -34,6 +34,14 @@ export function AuthProvider({ children }) {
   });
   const [loading] = useState(false);
 
+  const applySession = useCallback((nextUser, nextToken) => {
+    setUser(nextUser);
+    setToken(nextToken);
+    if (typeof document !== 'undefined' && nextToken) {
+      document.cookie = `nexa-token=${nextToken}; path=/; max-age=86400; SameSite=Lax`;
+    }
+  }, []);
+
   const login = useCallback(async (email, password) => {
     try {
       const res = await fetch('/api/auth/login', {
@@ -102,7 +110,7 @@ export function AuthProvider({ children }) {
   }, [token]);
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout, fetchWithAuth }}>
+    <AuthContext.Provider value={{ user, token, loading, login, register, logout, applySession, fetchWithAuth }}>
       {children}
     </AuthContext.Provider>
   );

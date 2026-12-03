@@ -55,7 +55,14 @@ export default function PushPreferences() {
       }
       const response = await fetchWithAuth('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription: subscription.toJSON(), orders, promotions }) });
       if (!response.ok) throw new Error('No se guardaron las preferencias. Intenta de nuevo.');
-      setMessage('Preferencias guardadas para este dispositivo.');
+      registration.active?.postMessage({
+        type: 'SHOW_LOCAL_NOTIFICATION',
+        title: 'Nexa · Alertas activadas',
+        body: 'Recibirás avisos en vivo de tus pedidos y entregas en este dispositivo.',
+        url: '/profile',
+        tag: 'nexa-push-test',
+      });
+      setMessage('Preferencias guardadas y notificación de prueba enviada.');
     } catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
   }

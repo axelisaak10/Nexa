@@ -1,11 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import PinPad from '@/components/PinPad';
+import QrScannerModal from '@/components/QrScannerModal';
+import { pairingToken } from '@/lib/mobile';
+import { getStoredBiometricCredential, isPlatformBiometricSupported, verifyDeviceBiometricLogin } from '@/lib/webauthn';
 
 export default function LoginPage() {
   const [step, setStep] = useState(1); // 1 = credenciales, 2 = PIN
@@ -22,10 +25,44 @@ export default function LoginPage() {
   const [watchError, setWatchError] = useState('');
   const [watchLoading, setWatchLoading] = useState(false);
   const [showWatchSection, setShowWatchSection] = useState(false);
+  const [showQrScanner, setShowQrScanner] = useState(false);
+  const [biometricCred, setBiometricCred] = useState(null);
+  const [biometricLoading, setBiometricLoading] = useState(false);
 
-  const { login } = useAuth();
+  const { login, applySession } = useAuth();
   const { showToast } = useToast();
   const router = useRouter();
+
+  useEffect(() => {
+    let active = true;
+    isPlatformBiometricSupported().then((supported) => {
+      if (!active || !supported) return;
+      const stored = getStoredBiometricCredential();
+      if (stored) setBiometricCred(stored);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const handleBiometricLogin = async () => {
+    setError('');
+    setBiometricLoading(true);
+    try {
+      const data = await verifyDeviceBiometricLogin();
+      applySession(data.user, data.token);
+      if (data.has_pin) {
+        setTempUser(data.user);
+        setStep(2);
+      } else {
+        showToast(`¡Bienvenido con Face ID / Huella, ${data.user.nombre}!`, 'success');
+        router.push('/');
+      }
+    } catch (err) {
+      setError(err.message);
+      showToast(err.message, 'error');
+    } finally {
+      setBiometricLoading(false);
+    }
+  };
 
   // Paso 1: verificar credenciales
   const handleSubmit = async (e) => {
@@ -166,6 +203,31 @@ export default function LoginPage() {
               <button type="submit" className="auth-btn" disabled={loading} id="login-submit">
                 {loading ? 'VERIFICANDO...' : 'INICIAR SESIÓN'}
               </button>
+
+              {biometricCred && (
+                <button
+                  type="button"
+                  className="biometric-login-btn"
+                  disabled={biometricLoading || loading}
+                  onClick={handleBiometricLogin}
+                  id="biometric-login-btn"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+                    <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+                    <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+                    <path d="M2 12a10 10 0 0 1 18-6" />
+                    <path d="M2 16h.01" />
+                    <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+                    <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
+                    <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+                    <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
+                  </svg>
+                  {biometricLoading
+                    ? 'VERIFICANDO FACE ID / HUELLA...'
+                    : `ENTRAR CON FACE ID / HUELLA (${biometricCred.nombre?.split(' ')[0] || biometricCred.email})`}
+                </button>
+              )}
             </form>
 
             <div className="auth-divider">
@@ -210,11 +272,35 @@ export default function LoginPage() {
                     spellCheck={false}
                   />
                 </div>
-                <button type="submit" className="auth-btn watch-submit-btn" disabled={watchLoading} id="watch-login-submit">
-                  {watchLoading ? 'VERIFICANDO...' : '🕐 INICIAR SESIÓN CON RELOJ'}
-                </button>
+                <div style={{ display: 'flex', gap: '8px', flexDirection: 'column' }}>
+                  <button type="submit" className="auth-btn watch-submit-btn" disabled={watchLoading} id="watch-login-submit">
+                    {watchLoading ? 'VERIFICANDO...' : '🕐 INICIAR SESIÓN CON RELOJ'}
+                  </button>
+                  <button
+                    type="button"
+                    className="watch-login-toggle"
+                    onClick={() => setShowQrScanner(true)}
+                  >
+                    📷 Escanear QR con Cámara
+                  </button>
+                </div>
               </form>
             )}
+
+            <QrScannerModal
+              isOpen={showQrScanner}
+              onClose={() => setShowQrScanner(false)}
+              title="Escanear QR del Smartwatch"
+              subtitle="Apunta tu cámara al código QR que aparece en la pantalla del reloj."
+              onScanSuccess={(raw) => {
+                const token = pairingToken(raw, window.location.origin);
+                if (token) {
+                  router.push(`/auth/watch?token=${encodeURIComponent(token)}`);
+                } else {
+                  setWatchError('El QR escaneado no corresponde a un Smartwatch Nexa.');
+                }
+              }}
+            />
 
             <p className="auth-footer-text">
               ¿No tienes una cuenta?{' '}

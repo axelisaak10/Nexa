@@ -24,10 +24,53 @@ export function addressFromGeocoder(address = {}) {
   };
 }
 
-export function hapticFeedback() {
+function triggerIosSwitchTaptic() {
+  if (typeof document === 'undefined') return false;
   try {
-    if (localStorage.getItem('nexa-haptics') === 'true') navigator.vibrate?.(25);
-  } catch { /* Storage or vibration may be unavailable. */ }
+    let label = document.getElementById('nexa-ios-haptic-label');
+    if (!label) {
+      label = document.createElement('label');
+      label.id = 'nexa-ios-haptic-label';
+      label.setAttribute('aria-hidden', 'true');
+      label.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none;';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.setAttribute('switch', '');
+      label.appendChild(input);
+      document.body.appendChild(label);
+    }
+    label.click();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function hapticFeedback(pattern = 25) {
+  try {
+    if (localStorage.getItem('nexa-haptics') !== 'true') return;
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(pattern);
+      return;
+    }
+    triggerIosSwitchTaptic();
+  } catch { /* Storage, DOM or vibration may be unavailable. */ }
+}
+
+export function isIosDevice(
+  ua = typeof navigator !== 'undefined' ? navigator.userAgent : '',
+  platform = typeof navigator !== 'undefined' ? navigator.platform : '',
+  maxTouchPoints = typeof navigator !== 'undefined' ? navigator.maxTouchPoints : 0
+) {
+  return /iPad|iPhone|iPod/.test(ua) || (platform === 'MacIntel' && maxTouchPoints > 1);
+}
+
+export function isStandalonePwa() {
+  if (typeof window === 'undefined') return false;
+  return Boolean(
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    window.navigator?.standalone === true
+  );
 }
 
 export function createShakeDetector() {

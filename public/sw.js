@@ -1,5 +1,5 @@
-const CACHE_NAME = 'nexa-static-v2';
-const STATIC_ASSETS = ['/manifest.json', '/icons/icon-192x192.png', '/icons/icon-512x512.png', '/favicon.ico'];
+const CACHE_NAME = 'nexa-static-v3';
+const STATIC_ASSETS = ['/manifest.json', '/icons/apple-touch-icon.png', '/icons/icon-192x192.png', '/icons/icon-512x512.png', '/favicon.ico'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => Promise.allSettled(STATIC_ASSETS.map(path => cache.add(path)))).then(() => self.skipWaiting()));
@@ -17,6 +17,19 @@ self.addEventListener('fetch', event => {
     return response;
   })));
 });
+self.addEventListener('message', event => {
+  const payload = event.data;
+  if (payload && payload.type === 'SHOW_LOCAL_NOTIFICATION' && self.registration?.showNotification) {
+    const safePath = typeof payload.url === 'string' && /^\/(shop|cart|profile|favorites|tracking\/\d+)?$/.test(payload.url) ? payload.url : '/profile';
+    event.waitUntil(self.registration.showNotification(payload.title || 'Nexa', {
+      body: payload.body || 'Notificación activa en tu dispositivo.',
+      icon: '/icons/icon-192x192.png',
+      badge: '/icons/icon-192x192.png',
+      tag: payload.tag || 'nexa-local',
+      data: { url: safePath },
+    }));
+  }
+});
 self.addEventListener('push', event => {
   let data = {};
   try { data = event.data?.json() || {}; } catch { /* Malformed payloads still show a generic update. */ }
@@ -24,6 +37,7 @@ self.addEventListener('push', event => {
   event.waitUntil(self.registration.showNotification(data.title || 'Nexa', {
     body: data.body || 'Hay una actualización. Consulta tus pedidos.',
     icon: '/icons/icon-192x192.png',
+    badge: '/icons/icon-192x192.png',
     tag: data.tag || 'nexa-update',
     data: { url: path },
   }));
