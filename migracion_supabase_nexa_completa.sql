@@ -138,3 +138,44 @@ DROP POLICY IF EXISTS "Gestion de chat mesa de ayuda" ON public.soporte_mensajes
 CREATE POLICY "Gestion de chat mesa de ayuda"
   ON public.soporte_mensajes FOR ALL TO public
   USING (true) WITH CHECK (true);
+
+
+-- ============================================================================
+-- 9. POLÍTICAS RLS PARA PRODUCTOS Y DATOS INICIALES (PRODUCTOS + MÉTRICAS)
+-- ============================================================================
+DROP POLICY IF EXISTS "Gestion de productos Nexa" ON public.productos;
+CREATE POLICY "Gestion de productos Nexa"
+  ON public.productos FOR ALL TO public
+  USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Gestion de metricas diarias" ON public.metricas_diarias;
+CREATE POLICY "Gestion de metricas diarias"
+  ON public.metricas_diarias FOR ALL TO public
+  USING (true) WITH CHECK (true);
+
+INSERT INTO public.metricas_diarias (fecha, total_ventas_dia, visitas_totales, pedidos_nuevos) VALUES
+  ('2026-11-27', 1680.00, 320, 7),
+  ('2026-11-28', 2340.50, 445, 10),
+  ('2026-11-29', 1950.00, 390, 8),
+  ('2026-11-30', 3120.00, 610, 13),
+  ('2026-12-01', 2890.00, 540, 12),
+  ('2026-12-02', 4280.00, 815, 18),
+  ('2026-12-03', 3840.00, 720, 16)
+ON CONFLICT (fecha) DO UPDATE SET
+  total_ventas_dia = EXCLUDED.total_ventas_dia,
+  visitas_totales = EXCLUDED.visitas_totales,
+  pedidos_nuevos = EXCLUDED.pedidos_nuevos;
+
+INSERT INTO public.productos (id_categoria, nombre, descripcion_corta, descripcion_larga, precio, stock, url_imagen, badge, activo, rating, reviews)
+SELECT * FROM (VALUES
+  (2, 'Manta de Lino Natural', 'Tejido artesanal 100% lino lavado', 'Manta ligera tejida en lino europeo lavado a la piedra, ideal para sala o dormitorio.', 125.00, 18, '/images/products/linen_throw.png', 'NUEVO', true, 4.9, 24),
+  (1, 'Set de Tazas de Cerámica', 'Juego de 4 tazas esmaltadas a mano', 'Cerámica de gres horneada a alta temperatura con acabado mate orgánico.', 68.00, 25, '/images/products/ceramics_cups.png', 'MÁS VENDIDO', true, 4.8, 31),
+  (4, 'Sillón Escultórico Arena', 'Tapizado bouclé y base de roble', 'Pieza protagonista de diseño contemporáneo con espuma de alta densidad.', 690.00, 7, '/images/products/hero_armchair.png', 'MÁS VENDIDO', true, 4.9, 19),
+  (5, 'Audífonos Nexa AeroBuds', 'Cancelación activa y estuche mate', 'Audio de alta fidelidad en formato minimalista con hasta 32 horas de batería.', 165.00, 22, '/images/products/aerobuds.png', 'NUEVO', true, 4.8, 42),
+  (5, 'Mochila Horizon Minimal', 'Lona impermeable y compartimento 16 pulgadas', 'Diseñada para arquitectura y viajes urbanos con cierres sellados.', 145.00, 14, '/images/products/horizon_backpack.png', 'NUEVO', true, 4.7, 18),
+  (5, 'Smartwatch Nexa Chrono', 'Caja de titanio cepillado y Wear OS', 'Reloj inteligente integrado nativamente con el ecosistema Nexa.', 290.00, 11, '/images/products/nexa_watch.png', 'MÁS VENDIDO', true, 4.9, 37),
+  (5, 'Teclado Mecánico Spectra', 'Chasis de aluminio anodizado', 'Switches táctiles silenciosos y conectividad Bluetooth multipunto.', 175.00, 16, '/images/products/spectra_keyboard.png', 'NUEVO', true, 4.8, 21),
+  (3, 'Base de Carga VoltPad', 'Carga magnética MagSafe de 15W', 'Acabado en piedra mineral y aluminio cepillado para iPhone y reloj.', 78.00, 30, '/images/products/voltpad.png', 'NUEVO', true, 4.7, 16),
+  (5, 'Barra de Sonido Vortex', 'Acústica espacial recubierta en textil', 'Sonido envolvente calibrado para espacios modernos en color arena.', 340.00, 9, '/images/products/vortex_soundbar.png', 'MÁS VENDIDO', true, 4.9, 28)
+) AS v(id_categoria, nombre, descripcion_corta, descripcion_larga, precio, stock, url_imagen, badge, activo, rating, reviews)
+WHERE NOT EXISTS (SELECT 1 FROM public.productos p WHERE p.nombre = v.nombre);

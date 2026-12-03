@@ -10,8 +10,9 @@ import PushPreferences from '@/components/PushPreferences';
 import MobileDeviceSettings from '@/components/MobileDeviceSettings';
 
 export default function ProfilePage() {
-  const { user, fetchWithAuth } = useAuth();
+  const { user, fetchWithAuth, logout } = useAuth();
   const { showToast } = useToast();
+  const [activeTab, setActiveTab] = useState('cuenta'); // cuenta | pedidos | sensores
   const [orders, setOrders] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
@@ -26,7 +27,7 @@ export default function ProfilePage() {
     colonia: '',
     ciudad: '',
     codigo_postal: '',
-    telefono_contacto: ''
+    telefono_contacto: '',
   });
 
   const fetchUserOrders = useCallback(async (userId) => {
@@ -50,13 +51,13 @@ export default function ProfilePage() {
         const data = await res.json();
         if (data.success && data.direccion) {
           const d = data.direccion;
-          setProfileForm(prev => ({
+          setProfileForm((prev) => ({
             ...prev,
             calle_numero: d.calle_numero || '',
             colonia: d.colonia || '',
             ciudad: d.ciudad || '',
             codigo_postal: d.codigo_postal || '',
-            telefono_contacto: d.telefono_contacto || ''
+            telefono_contacto: d.telefono_contacto || '',
           }));
         }
       }
@@ -68,10 +69,10 @@ export default function ProfilePage() {
   useEffect(() => {
     if (user) {
       Promise.resolve().then(() => {
-        setProfileForm(prev => ({
+        setProfileForm((prev) => ({
           ...prev,
           nombre: user.nombre || '',
-          email: user.email || ''
+          email: user.email || '',
         }));
         fetchUserOrders(user.id_usuario);
         fetchUserAddress();
@@ -82,14 +83,12 @@ export default function ProfilePage() {
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
     try {
-      // 1. Guardar nombre/email en API Perfil
       const resProfile = await fetchWithAuth('/api/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nombre: profileForm.nombre, email: profileForm.email })
+        body: JSON.stringify({ nombre: profileForm.nombre, email: profileForm.email }),
       });
 
-      // 2. Guardar dirección en API Address
       const resAddr = await fetchWithAuth('/api/address', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -98,20 +97,20 @@ export default function ProfilePage() {
           colonia: profileForm.colonia,
           ciudad: profileForm.ciudad,
           codigo_postal: profileForm.codigo_postal,
-          telefono_contacto: profileForm.telefono_contacto
-        })
+          telefono_contacto: profileForm.telefono_contacto,
+        }),
       });
 
       const dataProf = await resProfile.json();
       const dataAddr = await resAddr.json();
 
       if (dataProf.success || dataAddr.success) {
-        showToast('¡Información de perfil y dirección actualizada!', 'success');
+        showToast('Información de perfil y dirección actualizada.', 'success');
         setIsEditing(false);
       } else {
         showToast('Ocurrió un error al guardar los cambios.', 'error');
       }
-    } catch (e) {
+    } catch {
       showToast('Error de red al actualizar perfil.', 'error');
     }
   };
@@ -123,16 +122,16 @@ export default function ProfilePage() {
       const res = await fetchWithAuth('/api/auth/pin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id_usuario: user.id_usuario, pin: newPin })
+        body: JSON.stringify({ id_usuario: user.id_usuario, pin: newPin }),
       });
       const data = await res.json();
       if (data.success) {
-        showToast('¡Nuevo PIN configurado exitosamente!', 'success');
+        showToast('Nuevo PIN de 4 dígitos configurado.', 'success');
         setShowPinModal(false);
       } else {
         setPinError(data.error || 'Error al guardar el PIN.');
       }
-    } catch (e) {
+    } catch {
       setPinError('Error de conexión.');
     }
     setPinLoading(false);
@@ -140,100 +139,154 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="container section-padding text-center">
-        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', marginBottom: '16px' }}>Acceso Requerido</h1>
-        <p style={{ color: 'var(--text-secondary)', marginBottom: '24px' }}>Inicia sesión para ver tu perfil y tu historial de pedidos.</p>
-        <Link href="/auth/login" className="btn-primary">INICIAR SESIÓN</Link>
+      <div className="container section-padding text-center" style={{ maxWidth: 480 }}>
+        <span className="tracking-eyebrow">MI CUENTA NEXA</span>
+        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', margin: '8px 0 12px' }}>Acceso Requerido</h1>
+        <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>
+          Inicia sesión para consultar tus datos, historial de pedidos, soporte en vivo y sensores móviles.
+        </p>
+        <Link href="/auth/login" className="btn-primary">
+          INICIAR SESIÓN
+        </Link>
       </div>
     );
   }
 
   const isAdmin = user.id_rol === 1;
   const isCourier = user.id_rol === 3;
-  const fullAddress = [profileForm.calle_numero, profileForm.colonia, profileForm.ciudad, profileForm.codigo_postal].filter(Boolean).join(', ');
+  const roleLabel = isAdmin ? 'Administrador' : isCourier ? 'Repartidor' : 'Cliente';
+  const initial = (profileForm.nombre || user.nombre || 'U').trim().charAt(0).toUpperCase();
+  const fullAddress = [profileForm.calle_numero, profileForm.colonia, profileForm.ciudad, profileForm.codigo_postal]
+    .filter(Boolean)
+    .join(', ');
 
   return (
-    <div className="container section-padding" id="profile-page">
-      <div className="profile-header" style={{ marginBottom: '40px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+    <div className="container section-padding profile-shell" id="profile-page">
+      {/* Cabecera Minimalista de Perfil */}
+      <section className="profile-hero-card">
+        <div className="profile-hero-identity">
+          <div className="profile-hero-avatar">{initial}</div>
           <div>
-            <span className="hero-label">MI CUENTA</span>
-            <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', marginTop: '6px' }}>
-              Hola, {profileForm.nombre || user.nombre}
-            </h1>
-          </div>
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <button
-              onClick={() => setShowPinModal(true)}
-              className="btn-secondary"
-              style={{ border: '1px solid var(--border)', padding: '10px 18px', backgroundColor: '#FFFFFF' }}
-            >
-              🔒 CONFIGURAR PIN (4 DÍGITOS)
-            </button>
-            {(isAdmin || isCourier) && (
-              <Link href="/repartidor" className="btn-primary" style={{ backgroundColor: '#1A1A1A' }}>
-                🛵 PANEL REPARTIDOR →
-              </Link>
-            )}
-            {isAdmin && (
-              <Link href="/dashboard" className="btn-primary" style={{ backgroundColor: 'var(--accent)' }}>
-                PANEL DE ADMINISTRACIÓN →
-              </Link>
-            )}
+            <div className="profile-hero-name-row">
+              <h1>{profileForm.nombre || user.nombre}</h1>
+              <span className={`profile-role-pill ${isAdmin ? 'admin' : isCourier ? 'courier' : 'client'}`}>
+                {roleLabel}
+              </span>
+            </div>
+            <p className="profile-hero-email">{profileForm.email || user.email} · ID #{user.id_usuario}</p>
           </div>
         </div>
-      </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '32px' }} className="profile-grid">
-        {/* Columna Izquierda: Información de Perfil */}
-        <div className="profile-card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '12px', padding: '28px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.3rem' }}>Datos Personales y Dirección</h3>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', padding: '4px 10px', borderRadius: '12px', backgroundColor: isAdmin ? '#C85A2A' : isCourier ? '#1E7E34' : '#1A1A1A', color: 'white', letterSpacing: '1px' }}>
-              {isAdmin ? 'ADMINISTRADOR' : isCourier ? 'REPARTIDOR' : 'CLIENTE'}
-            </span>
+        <div className="profile-hero-actions">
+          <button type="button" onClick={() => setShowPinModal(true)} className="btn-secondary">
+            Configurar PIN
+          </button>
+          {(isAdmin || isCourier) && (
+            <Link href="/repartidor" className="btn-secondary">
+              Panel Repartidor
+            </Link>
+          )}
+          {isAdmin && (
+            <Link href="/dashboard" className="btn-primary" style={{ padding: '10px 16px', fontSize: '0.72rem' }}>
+              Panel Admin
+            </Link>
+          )}
+          {(isAdmin || user.id_rol === 2) && (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => window.dispatchEvent(new Event('nexa-open-support-chat'))}
+            >
+              Mesa de Ayuda
+            </button>
+          )}
+          <button type="button" className="btn-secondary" style={{ color: '#B71C1C', borderColor: '#F2D2CE' }} onClick={logout}>
+            Salir
+          </button>
+        </div>
+      </section>
+
+      {/* Pestañas Ordenadas */}
+      <nav className="profile-tabs" aria-label="Secciones de perfil">
+        <button
+          type="button"
+          className={`profile-tab-btn ${activeTab === 'cuenta' ? 'active' : ''}`}
+          onClick={() => setActiveTab('cuenta')}
+        >
+          Datos y Dirección
+        </button>
+        <button
+          type="button"
+          className={`profile-tab-btn ${activeTab === 'pedidos' ? 'active' : ''}`}
+          onClick={() => setActiveTab('pedidos')}
+        >
+          Mis Pedidos ({orders.length})
+        </button>
+        <button
+          type="button"
+          className={`profile-tab-btn ${activeTab === 'sensores' ? 'active' : ''}`}
+          onClick={() => setActiveTab('sensores')}
+        >
+          Sensores y Alertas
+        </button>
+      </nav>
+
+      {/* TAB 1: Datos Personales y Dirección */}
+      {activeTab === 'cuenta' && (
+        <section className="profile-panel-card">
+          <div className="profile-panel-header">
+            <div>
+              <span className="tracking-eyebrow">INFORMACIÓN DE CUENTA</span>
+              <h2>Datos Personales y Envío</h2>
+            </div>
+            {!isEditing && (
+              <button type="button" onClick={() => setIsEditing(true)} className="btn-secondary">
+                Editar datos
+              </button>
+            )}
           </div>
 
           {isEditing ? (
-            <form onSubmit={handleProfileSubmit}>
-              <LocationAddress onApply={address => setProfileForm(prev => ({ ...prev, ...Object.fromEntries(Object.entries(address).filter(([, value]) => value)) }))} />
-              <div style={{ marginBottom: '14px' }}>
-                <label className="auth-label">Nombre Completo</label>
-                <input
-                  type="text"
-                  className="auth-input"
-                  value={profileForm.nombre}
-                  onChange={(e) => setProfileForm({ ...profileForm, nombre: e.target.value })}
-                  required
-                />
-              </div>
-              <div style={{ marginBottom: '14px' }}>
-                <label className="auth-label">Correo Electrónico</label>
-                <input
-                  type="email"
-                  className="auth-input"
-                  value={profileForm.email}
-                  onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
-                  required
-                />
-              </div>
-              
-              <hr style={{ margin: '16px 0', border: 'none', borderTop: '1px solid #EAE2D8' }} />
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: '700', color: 'var(--accent)', display: 'block', marginBottom: '12px', textTransform: 'uppercase' }}>
-                DIRECCIÓN DE ENVÍO PREDETERMINADA
-              </span>
-
-              <div style={{ marginBottom: '12px' }}>
-                <label className="auth-label">Calle y Número</label>
-                <input
-                  type="text"
-                  className="auth-input"
-                  placeholder="Av. Principal #123"
-                  value={profileForm.calle_numero}
-                  onChange={(e) => setProfileForm({ ...profileForm, calle_numero: e.target.value })}
-                />
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
+            <form onSubmit={handleProfileSubmit} className="profile-edit-form">
+              <LocationAddress
+                onApply={(address) =>
+                  setProfileForm((prev) => ({
+                    ...prev,
+                    ...Object.fromEntries(Object.entries(address).filter(([, value]) => value)),
+                  }))
+                }
+              />
+              <div className="profile-form-grid">
+                <div>
+                  <label className="auth-label">Nombre Completo</label>
+                  <input
+                    type="text"
+                    className="auth-input"
+                    value={profileForm.nombre}
+                    onChange={(e) => setProfileForm({ ...profileForm, nombre: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="auth-label">Correo Electrónico</label>
+                  <input
+                    type="email"
+                    className="auth-input"
+                    value={profileForm.email}
+                    onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="auth-label">Calle y Número</label>
+                  <input
+                    type="text"
+                    className="auth-input"
+                    placeholder="Av. Principal #123"
+                    value={profileForm.calle_numero}
+                    onChange={(e) => setProfileForm({ ...profileForm, calle_numero: e.target.value })}
+                  />
+                </div>
                 <div>
                   <label className="auth-label">Colonia</label>
                   <input
@@ -254,8 +307,6 @@ export default function ProfilePage() {
                     onChange={(e) => setProfileForm({ ...profileForm, ciudad: e.target.value })}
                   />
                 </div>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '20px' }}>
                 <div>
                   <label className="auth-label">Código Postal</label>
                   <input
@@ -267,7 +318,7 @@ export default function ProfilePage() {
                   />
                 </div>
                 <div>
-                  <label className="auth-label">Teléfono</label>
+                  <label className="auth-label">Teléfono de Contacto</label>
                   <input
                     type="text"
                     className="auth-input"
@@ -278,112 +329,159 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <button type="submit" className="auth-btn" style={{ flex: 1 }}>GUARDAR</button>
-                <button type="button" onClick={() => setIsEditing(false)} className="btn-secondary" style={{ border: '1px solid var(--border)', padding: '12px 16px' }}>CANCELAR</button>
+              <div className="profile-form-actions">
+                <button type="submit" className="btn-primary">
+                  GUARDAR CAMBIOS
+                </button>
+                <button type="button" onClick={() => setIsEditing(false)} className="btn-secondary">
+                  Cancelar
+                </button>
               </div>
             </form>
           ) : (
-            <div>
-              <div style={{ marginBottom: '16px' }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--text-secondary)', display: 'block', textTransform: 'uppercase' }}>NOMBRE</span>
-                <span style={{ fontSize: '1rem', color: 'var(--text-primary)', fontWeight: '500' }}>{profileForm.nombre}</span>
+            <div className="profile-info-grid">
+              <div className="profile-info-item">
+                <span>Nombre</span>
+                <strong>{profileForm.nombre}</strong>
               </div>
-              <div style={{ marginBottom: '16px' }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--text-secondary)', display: 'block', textTransform: 'uppercase' }}>CORREO ELECTRÓNICO</span>
-                <span style={{ fontSize: '1rem', color: 'var(--text-primary)', fontWeight: '500' }}>{profileForm.email}</span>
+              <div className="profile-info-item">
+                <span>Correo electrónico</span>
+                <strong>{profileForm.email}</strong>
               </div>
-              <div style={{ marginBottom: '16px' }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--text-secondary)', display: 'block', textTransform: 'uppercase' }}>DIRECCIÓN PREDETERMINADA</span>
-                <span style={{ fontSize: '0.95rem', color: 'var(--text-primary)' }}>{fullAddress || 'Sin dirección guardada aún.'}</span>
+              <div className="profile-info-item">
+                <span>Dirección predeterminada</span>
+                <strong>{fullAddress || 'Sin dirección guardada aún'}</strong>
               </div>
-              {profileForm.telefono_contacto && (
-                <div style={{ marginBottom: '24px' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--text-secondary)', display: 'block', textTransform: 'uppercase' }}>TELÉFONO</span>
-                  <span style={{ fontSize: '0.95rem', color: 'var(--text-primary)' }}>{profileForm.telefono_contacto}</span>
-                </div>
-              )}
-              <button onClick={() => setIsEditing(true)} className="btn-primary" style={{ width: '100%' }}>
-                EDITAR PERFIL Y DIRECCIÓN
-              </button>
+              <div className="profile-info-item">
+                <span>Teléfono</span>
+                <strong>{profileForm.telefono_contacto || 'No registrado'}</strong>
+              </div>
             </div>
           )}
-        </div>
+        </section>
+      )}
 
-        {/* Columna Derecha: Historial de Pedidos */}
-        <div className="orders-card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '12px', padding: '28px' }}>
-          <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', marginBottom: '20px' }}>
-            Historial de Pedidos ({orders.length})
-          </h3>
+      {/* TAB 2: Historial de Pedidos */}
+      {activeTab === 'pedidos' && (
+        <section className="profile-panel-card">
+          <div className="profile-panel-header">
+            <div>
+              <span className="tracking-eyebrow">HISTORIAL EN SUPABASE</span>
+              <h2>Mis Pedidos ({orders.length})</h2>
+            </div>
+            <Link href="/shop" className="btn-secondary">
+              Explorar tienda
+            </Link>
+          </div>
 
           {loadingOrders ? (
-            <p style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>Cargando tus pedidos...</p>
+            <p className="mobile-help">Cargando tus pedidos…</p>
           ) : orders.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 20px', backgroundColor: '#F8F5F1', borderRadius: '8px' }}>
-              <p style={{ color: 'var(--text-secondary)', marginBottom: '16px' }}>Aún no has realizado pedidos en Nexa.</p>
-              <Link href="/shop" className="btn-primary">EXPLORAR TIENDA</Link>
+            <div className="profile-empty-box">
+              <p>Aún no has realizado pedidos en Nexa.</p>
+              <Link href="/shop" className="btn-primary">
+                EXPLORAR CATÁLOGO
+              </Link>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="profile-orders-stack">
               {orders.map((pedido) => (
-                <div key={pedido.id_pedido} style={{ border: '1px solid #EAE2D8', borderRadius: '8px', padding: '20px', backgroundColor: '#FBF9F6' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                <article key={pedido.id_pedido} className="profile-order-card">
+                  <div className="profile-order-top">
                     <div>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: '700', fontSize: '0.9rem' }}>
-                        PEDIDO #{pedido.id_pedido}
-                      </span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--text-secondary)', marginLeft: '12px' }}>
-                        {new Date(pedido.fecha_pedido).toLocaleDateString('es-MX', { year: 'numeric', month: 'short', day: 'numeric' })}
+                      <strong>PEDIDO #{pedido.id_pedido}</strong>
+                      <span className="profile-order-date">
+                        {new Date(pedido.fecha_pedido).toLocaleDateString('es-MX', {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric',
+                        })}
                       </span>
                     </div>
-                    <span style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.7rem',
-                      padding: '4px 10px',
-                      borderRadius: '12px',
-                      textTransform: 'uppercase',
-                      backgroundColor: pedido.estado_pedido === 'Entregado' ? '#E8F5E9' : '#FFF3E0',
-                      color: pedido.estado_pedido === 'Entregado' ? '#2E7D32' : '#E65100',
-                      fontWeight: '600'
-                    }}>
+                    <span
+                      className={`courier-status-pill ${String(pedido.estado_pedido || '')
+                        .toLowerCase()
+                        .replace(/\s+/g, '-')}`}
+                    >
                       {pedido.estado_pedido}
                     </span>
                   </div>
 
-                  <div style={{ borderTop: '1px dashed #E5DCD0', paddingTop: '12px', marginBottom: '12px' }}>
+                  <div className="profile-order-items">
                     {pedido.detalles_pedido?.map((det, idx) => (
-                      <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', marginBottom: '4px' }}>
-                        <span>{det.cantidad}x {det.productos?.nombre || 'Producto'}</span>
-                        <span style={{ fontFamily: 'var(--font-mono)' }}>${det.precio_unitario}</span>
+                      <div key={idx} className="profile-order-line">
+                        <span>
+                          {det.cantidad}× {det.productos?.nombre || 'Producto'}
+                        </span>
+                        <span>${Number(det.precio_unitario || 0).toFixed(2)}</span>
                       </div>
                     ))}
-                    <div style={{ marginTop: '12px' }}>
-                      <Link href={`/tracking/${pedido.id_pedido}`} className="order-track-btn">
-                        📍 Rastrear Envío en Vivo
-                      </Link>
-                    </div>
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #EAE2D8', paddingTop: '10px' }}>
-                    <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Método de Pago: {pedido.metodo_pago}</span>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontWeight: '700', fontSize: '1.1rem', color: 'var(--text-primary)' }}>
-                      Total: ${pedido.total}
-                    </span>
+                  <div className="profile-order-bottom">
+                    <Link href={`/tracking/${pedido.id_pedido}`} className="order-track-btn">
+                      Rastrear Envío en Vivo
+                    </Link>
+                    <strong>Total: ${Number(pedido.total || 0).toFixed(2)}</strong>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           )}
-        </div>
-      </div>
+        </section>
+      )}
 
-      <PushPreferences />
-      <MobileDeviceSettings />
-      {/* MODAL CONFIGURACIÓN DE PIN */}
+      {/* TAB 3: Sensores, Permisos y Notificaciones */}
+      {activeTab === 'sensores' && (
+        <div className="profile-sensors-stack">
+          <MobileDeviceSettings />
+          <PushPreferences />
+        </div>
+      )}
+
+      {/* Modal PIN de 4 dígitos */}
       {showPinModal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)', zIndex: 3000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div style={{ backgroundColor: '#1A1A1A', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', padding: '28px', maxWidth: '380px', width: '100%', position: 'relative', color: '#F5F0EB' }}>
-            <button onClick={() => setShowPinModal(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', color: '#F5F0EB', fontSize: '1.2rem', cursor: 'pointer' }}>✕</button>
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.6)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 3000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #EAE4DC',
+              borderRadius: '16px',
+              padding: '28px',
+              maxWidth: '380px',
+              width: '100%',
+              position: 'relative',
+              color: '#1A1A1A',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setShowPinModal(false)}
+              style={{
+                position: 'absolute',
+                top: '14px',
+                right: '16px',
+                background: 'none',
+                border: 'none',
+                color: '#6B6B6B',
+                fontSize: '1.2rem',
+                cursor: 'pointer',
+              }}
+            >
+              ✕
+            </button>
             <PinPad
               mode="create"
               title="Configura tu PIN de 4 dígitos"

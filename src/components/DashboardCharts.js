@@ -28,8 +28,8 @@ export default function DashboardCharts({ metrics = [] }) {
     // Standardize object properties
     const normalized = source.map(item => {
       const sales = Number(item.total_ventas ?? item.total_ventas_dia ?? item.total_sales ?? item.ventas ?? 0);
-      const orders = Number(item.total_pedidos ?? item.order_count ?? item.pedidos ?? 0);
-      const views = Number(item.page_views ?? item.vistas ?? item.views ?? (orders * 35 + 120));
+      const orders = Number(item.pedidos_nuevos ?? item.total_pedidos ?? item.order_count ?? item.pedidos ?? 0);
+      const views = Number(item.visitas_totales ?? item.page_views ?? item.vistas ?? item.views ?? (orders * 35 + 120));
       const rawDate = item.fecha || item.date || new Date().toISOString();
       const dateObj = new Date(rawDate);
 

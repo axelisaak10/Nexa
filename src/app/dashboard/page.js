@@ -45,7 +45,16 @@ export default function DashboardPage() {
   const [editUserForm, setEditUserForm] = useState({ nombre: '', email: '', id_rol: 2, is_enabled: true, password: '', pin: '' });
   const [editUserLoading, setEditUserLoading] = useState(false);
 
-  const isAdmin = user && (user.id_rol === 1 || user.email === 'admin@nexa.com');
+  // Estado para crear/editar métricas diarias en Supabase
+  const [metricForm, setMetricForm] = useState({
+    fecha: '2026-12-03',
+    total_ventas_dia: '3840',
+    pedidos_nuevos: '16',
+    visitas_totales: '720'
+  });
+  const [savingMetric, setSavingMetric] = useState(false);
+
+  const isAdmin = user && user.id_rol === 1;
 
   const fetchDashboardData = useCallback(async () => {
     setLoading(true);
@@ -110,6 +119,30 @@ export default function DashboardPage() {
       </div>
     );
   }
+
+  // Guardar / editar métrica diaria en Supabase
+  const handleSaveMetric = async (e) => {
+    e.preventDefault();
+    setSavingMetric(true);
+    try {
+      const res = await fetchWithAuth('/api/metrics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(metricForm),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        showToast(`Métrica del ${metricForm.fecha} guardada en Supabase`, 'success');
+        fetchDashboardData();
+      } else {
+        showToast(data.error || 'No se pudo guardar la métrica.', 'error');
+      }
+    } catch {
+      showToast('Error de red al guardar métrica.', 'error');
+    } finally {
+      setSavingMetric(false);
+    }
+  };
 
   // Product CRUD Handlers
   const handleOpenAddProduct = () => {
@@ -420,6 +453,58 @@ export default function DashboardPage() {
               {/* Gráfico Canvas Interactivo */}
               <div style={{ marginBottom: '32px' }}>
                 <DashboardCharts metrics={metrics} />
+              </div>
+              <div style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', marginBottom: '32px' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', margin: '0 0 6px 0' }}>
+                  Editar o Registrar Métricas Diarias (Supabase)
+                </h3>
+                <p style={{ fontSize: '0.82rem', color: '#736B60', margin: '0 0 16px 0' }}>
+                  Selecciona una fecha registrada o captura una nueva para actualizar las gráficas en tiempo real.
+                </p>
+                <form onSubmit={handleSaveMetric} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', alignItems: 'end', marginBottom: '16px' }}>
+                  <div>
+                    <label className="auth-label">Fecha</label>
+                    <input type="date" className="auth-input" style={{ marginBottom: 0 }} value={metricForm.fecha} onChange={(e) => setMetricForm((prev) => ({ ...prev, fecha: e.target.value }))} required />
+                  </div>
+                  <div>
+                    <label className="auth-label">Ventas del Día ($)</label>
+                    <input type="number" step="0.01" className="auth-input" style={{ marginBottom: 0 }} value={metricForm.total_ventas_dia} onChange={(e) => setMetricForm((prev) => ({ ...prev, total_ventas_dia: e.target.value }))} required />
+                  </div>
+                  <div>
+                    <label className="auth-label">Pedidos Nuevos</label>
+                    <input type="number" className="auth-input" style={{ marginBottom: 0 }} value={metricForm.pedidos_nuevos} onChange={(e) => setMetricForm((prev) => ({ ...prev, pedidos_nuevos: e.target.value }))} required />
+                  </div>
+                  <div>
+                    <label className="auth-label">Visitas Totales</label>
+                    <input type="number" className="auth-input" style={{ marginBottom: 0 }} value={metricForm.visitas_totales} onChange={(e) => setMetricForm((prev) => ({ ...prev, visitas_totales: e.target.value }))} required />
+                  </div>
+                  <button type="submit" className="btn-primary" disabled={savingMetric} style={{ height: '48px' }}>
+                    {savingMetric ? 'GUARDANDO…' : 'GUARDAR MÉTRICA'}
+                  </button>
+                </form>
+                {metrics.length > 0 && (
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    {metrics.map((m) => (
+                      <button
+                        key={m.fecha}
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() =>
+                          setMetricForm({
+                            fecha: String(m.fecha).slice(0, 10),
+                            total_ventas_dia: String(m.total_ventas_dia ?? m.total_ventas ?? 0),
+                            pedidos_nuevos: String(m.pedidos_nuevos ?? m.total_pedidos ?? 0),
+                            visitas_totales: String(m.visitas_totales ?? m.page_views ?? 0),
+                          })
+                        }
+                      >
+                        {String(m.fecha).slice(0, 10)} · ${Number(m.total_ventas_dia ?? m.total_ventas ?? 0).toFixed(0)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div style={{ display: 'none' }}>
               </div>
 
               {/* Paneles de Estadísticas Secundarios */}
