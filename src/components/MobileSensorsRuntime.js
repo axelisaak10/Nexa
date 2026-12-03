@@ -15,15 +15,15 @@ export default function MobileSensorsRuntime() {
   useEffect(() => {
     const applyComfortTheme = () => {
       try {
-        const mode = localStorage.getItem('nexa-comfort-theme') || 'auto';
+        const mode = localStorage.getItem('nexa-comfort-theme') || 'light';
         if (mode === 'night') {
           document.documentElement.setAttribute('data-comfort', 'night');
-        } else if (mode === 'light') {
-          document.documentElement.removeAttribute('data-comfort');
-        } else {
+        } else if (mode === 'auto') {
           const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
           if (prefersDark) document.documentElement.setAttribute('data-comfort', 'night');
           else document.documentElement.removeAttribute('data-comfort');
+        } else {
+          document.documentElement.removeAttribute('data-comfort');
         }
       } catch {}
     };

@@ -29,7 +29,7 @@ export default function MobileDeviceSettings() {
   const { user, fetchWithAuth } = useAuth();
   const [haptics, setHaptics] = useState(false);
   const [motion, setMotion] = useState(false);
-  const [comfortMode, setComfortMode] = useState('auto');
+  const [comfortMode, setComfortMode] = useState('light');
   const [scanningNfc, setScanningNfc] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
   const [pairing, setPairing] = useState(false);
@@ -92,7 +92,7 @@ export default function MobileDeviceSettings() {
       try {
         setHaptics(localStorage.getItem('nexa-haptics') === 'true');
         setMotion(localStorage.getItem('nexa-motion') === 'true');
-        setComfortMode(localStorage.getItem('nexa-comfort-theme') || 'auto');
+        setComfortMode(localStorage.getItem('nexa-comfort-theme') || 'light');
         setBiometricLinked(Boolean(getStoredBiometricCredential()));
       } catch {}
       refreshPermissionStates();

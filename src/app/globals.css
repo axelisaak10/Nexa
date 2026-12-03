@@ -4965,3 +4965,104 @@ html[data-comfort='night'] .search-bar {
   color: #C8F7D2;
   border-bottom: 1px solid #4CAF50;
 }
+
+
+/* =========================================
+   FIXES: NIGHT CONTRAST, SAFE-TOP SEARCHBAR & SIDEBAR OVERLAY
+   ========================================= */
+.main-content {
+  padding-top: calc(64px + var(--safe-top)) !important;
+}
+
+.search-bar-wrapper {
+  position: relative;
+  z-index: 10;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+@media (max-width: 768px) {
+  .search-bar-wrapper {
+    padding: 14px 14px 8px 14px !important;
+  }
+  .search-bar {
+    padding: 10px 14px !important;
+    min-height: 46px;
+  }
+  .search-bar-input {
+    font-size: 0.92rem !important;
+    min-width: 0;
+  }
+}
+
+/* Override all theme tokens in Night Comfort Mode so NO black text ever disappears */
+html[data-comfort='night'] {
+  --bg-primary: #141210;
+  --text-primary: #F5F0EB;
+  --text-secondary: #C2B8AC;
+  --border: #3A332C;
+}
+
+html[data-comfort='night'] .header-logo,
+html[data-comfort='night'] .header-hamburger,
+html[data-comfort='night'] .header-cart-btn,
+html[data-comfort='night'] .header-nav-btn,
+html[data-comfort='night'] .profile-user-name,
+html[data-comfort='night'] .search-bar-input,
+html[data-comfort='night'] .search-bar-icon,
+html[data-comfort='night'] .filter-btn,
+html[data-comfort='night'] .sensor-perm-title,
+html[data-comfort='night'] .mobile-nav-item,
+html[data-comfort='night'] .cart-item-name,
+html[data-comfort='night'] .cart-item-price,
+html[data-comfort='night'] .cart-drawer-header-title,
+html[data-comfort='night'] .cart-drawer-close,
+html[data-comfort='night'] .cart-continue-btn,
+html[data-comfort='night'] .btn-secondary,
+html[data-comfort='night'] .auth-label,
+html[data-comfort='night'] .checkout-label,
+html[data-comfort='night'] .checkout-input,
+html[data-comfort='night'] .hero-btn-secondary,
+html[data-comfort='night'] .footer-title,
+html[data-comfort='night'] .footer-brand h3 {
+  color: #F5F0EB !important;
+}
+
+html[data-comfort='night'] .search-bar-input::placeholder {
+  color: #9E9488 !important;
+}
+
+html[data-comfort='night'] .filter-btn,
+html[data-comfort='night'] .sensor-perm-card,
+html[data-comfort='night'] .support-role-bar,
+html[data-comfort='night'] .support-messages,
+html[data-comfort='night'] .support-bubble.received,
+html[data-comfort='night'] .header-profile-dropdown,
+html[data-comfort='night'] .pwa-ios-modal-card {
+  background-color: #26221E !important;
+  border-color: #423A32 !important;
+  color: #F5F0EB !important;
+}
+
+html[data-comfort='night'] .filter-btn.active {
+  background-color: #C85A2A !important;
+  border-color: #C85A2A !important;
+  color: #FFFFFF !important;
+}
+
+html[data-comfort='night'] .profile-dropdown-name,
+html[data-comfort='night'] .profile-dropdown-item,
+html[data-comfort='night'] .pwa-ios-modal-card h3,
+html[data-comfort='night'] .pwa-ios-steps li {
+  color: #F5F0EB !important;
+}
+
+html[data-comfort='night'] .profile-dropdown-email,
+html[data-comfort='night'] .pwa-ios-sub,
+html[data-comfort='night'] .mobile-help,
+html[data-comfort='night'] .hero-description,
+html[data-comfort='night'] .footer-brand p,
+html[data-comfort='night'] .footer-link {
+  color: #C2B8AC !important;
+}

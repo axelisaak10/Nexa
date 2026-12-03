@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 
 const menuSections = [
@@ -39,9 +40,50 @@ const menuSections = [
 export default function Sidebar({ isOpen, onClose }) {
   const [expandedSections, setExpandedSections] = useState({ 'Categorías de Tienda': true });
   const { user, logout } = useAuth();
-  const isAdmin = user && (user.id_rol === 1 || user.email === 'admin@nexa.com');
+  const pathname = usePathname();
+  const inactivityTimerRef = useRef(null);
+  const touchStartXRef = useRef(null);
+  const prevPathRef = useRef(pathname);
+  const isAdmin = user && user.id_rol === 1;
+
+  const resetInactivityTimer = useCallback(() => {
+    if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
+    if (!isOpen) return;
+    inactivityTimerRef.current = setTimeout(() => {
+      onClose();
+    }, 5000);
+  }, [isOpen, onClose]);
+
+  // Cierre automático por inactividad (5s), tecla Escape o clic fuera
+  useEffect(() => {
+    if (!isOpen) {
+      if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
+      return;
+    }
+
+    resetInactivityTimer();
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose, resetInactivityTimer]);
+
+  // Cierre automático al cambiar de ruta
+  useEffect(() => {
+    if (prevPathRef.current !== pathname) {
+      prevPathRef.current = pathname;
+      if (isOpen) onClose();
+    }
+  }, [pathname, isOpen, onClose]);
 
   const toggleSection = (title) => {
+    resetInactivityTimer();
     setExpandedSections(prev => ({
       ...prev,
       [title]: !prev[title]
@@ -53,16 +95,44 @@ export default function Sidebar({ isOpen, onClose }) {
     return name.trim().charAt(0).toUpperCase();
   };
 
+  const handleTouchStart = (e) => {
+    resetInactivityTimer();
+    touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e) => {
+    const startX = touchStartXRef.current;
+    const endX = e.changedTouches?.[0]?.clientX ?? null;
+    if (startX !== null && endX !== null && startX - endX > 60) {
+      onClose();
+    }
+    touchStartXRef.current = null;
+  };
+
   return (
     <>
-      {isOpen && (
-        <div
-          className="sidebar-overlay"
-          onClick={onClose}
-          id="sidebar-overlay"
-        />
-      )}
-      <nav className={`sidebar ${isOpen ? 'open' : ''}`} id="sidebar-nav" aria-label="Navegación principal">
+      <div
+        className={`sidebar-overlay ${isOpen ? 'open' : ''}`}
+        onClick={onClose}
+        id="sidebar-overlay"
+        aria-hidden={!isOpen}
+      />
+      <nav
+        className={`sidebar ${isOpen ? 'open' : ''}`}
+        id="sidebar-nav"
+        aria-label="Navegación principal"
+        onMouseMove={resetInactivityTimer}
+        onMouseLeave={() => {
+          if (isOpen) {
+            if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
+            inactivityTimerRef.current = setTimeout(onClose, 1800);
+          }
+        }}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onScroll={resetInactivityTimer}
+        onClick={resetInactivityTimer}
+      >
         <div className="sidebar-header">
           <div className="sidebar-header-left">
             <span className="sidebar-logo-text">NEXA</span>
