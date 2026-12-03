@@ -5066,3 +5066,18 @@ html[data-comfort='night'] .footer-brand p,
 html[data-comfort='night'] .footer-link {
   color: #C2B8AC !important;
 }
+
+
+/* Fondo blanco puro en modo claro */
+:root {
+  --bg-primary: #FFFFFF;
+}
+
+html:not([data-comfort='night']),
+html:not([data-comfort='night']) body,
+html:not([data-comfort='night']) .app-shell,
+html:not([data-comfort='night']) .main-content,
+html:not([data-comfort='night']) .header,
+html:not([data-comfort='night']) .footer {
+  background-color: #FFFFFF !important;
+}
